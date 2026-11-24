@@ -1,4 +1,6 @@
-# ATLAS Notetaker
+# Inkarium
+
+*by OCTO*
 
 **English** · [Русский](README.ru.md)
 
@@ -8,14 +10,14 @@ A local-first notepad and reading app. Notes are written in a visual editor and 
 
 ## Install
 
-Download from the latest [release](https://github.com/saint-1406/ATLASTaker/releases/latest):
+Download from the latest [release](https://github.com/saint-1406/Inkarium/releases/latest):
 
 | File | For |
 | --- | --- |
-| `ATLASTaker-<version>-x64.msi` | **Windows**, installed into Program Files (administrator rights needed), with Start menu and desktop shortcuts. Node is inside: nothing else to install. |
-| `ATLASTaker-<version>-portable.zip` | **Windows without installing**: unzip anywhere and run `ATLAS Notetaker.cmd`. Same app, same notes folder as the installed one. |
-| `ATLASTaker-<version>-android.apk` | **Android 8 and later**: open it on the phone and allow installing from that source. Later versions install over it (or from inside the app); notes and books stay. |
-| `ATLASTaker-<version>-ios.ipa` | **iPhone and iPad**: an unsigned app that you sign with your own Apple ID while installing it with Sideloadly. A free Apple ID's signature lasts 7 days and is then renewed; notes and books stay. Step by step: [docs/ios-install.md](docs/ios-install.md) (in Russian). |
+| `Inkarium-<version>-x64.msi` | **Windows**, installed into Program Files (administrator rights needed), with Start menu and desktop shortcuts. Node is inside: nothing else to install. |
+| `Inkarium-<version>-portable.zip` | **Windows without installing**: unzip anywhere and run `Inkarium.cmd`. Same app, same notes folder as the installed one. |
+| `Inkarium-<version>-android.apk` | **Android 8 and later**: open it on the phone and allow installing from that source. Later versions install over it (or from inside the app); notes and books stay. |
+| `Inkarium-<version>-ios.ipa` | **iPhone and iPad**: an unsigned app that you sign with your own Apple ID while installing it with Sideloadly. A free Apple ID's signature lasts 7 days and is then renewed; notes and books stay. Step by step: [docs/ios-install.md](docs/ios-install.md) (in Russian). |
 | `SHA256SUMS.txt` | The checksums of the files above. |
 
 **From source** (Node 22 or later):
@@ -51,7 +53,7 @@ npm start
 ## Library and reader
 
 - **Formats:** PDF, EPUB, FB2 (also zipped), DOCX, ODT, RTF, Markdown, TXT, HTML, CBZ comics (page by page) and pictures (JPEG, PNG, WebP: a scan or a photo of a page). Old `.doc` files need saving as `.docx` first.
-- **The shelf:** covers and progress, sections, and **series** (a series lies as one folder, its books by part). Files can be dropped right onto it; on Android, "Open with" or "Share" → ATLAS.
+- **The shelf:** covers and progress, sections, and **series** (a series lies as one folder, its books by part). Files can be dropped right onto it; on Android, "Open with" or "Share" → Inkarium.
 - **Reading** as one scroll or **by pages**: swipe, tap an edge, arrow keys or the wheel. Page turns: Book (the corner lifts and the page folds over, following your finger), Stack, Slide, Fade or None, with a speed slider; none when the system asks for reduced motion. On Android, the screen's full refresh rate or 60 Hz.
 - **Reading looks:** themes, font, size, spacing and margins, in the "Aa" panel.
 - **Highlights** in colours, with comments, grouped by colour in the list; **bookmarks** with notes about what happens at that place, and their history; **texts** written onto PDF pages. A deleted one waits in the trash.
@@ -120,7 +122,7 @@ npm run watch
 **A release.** Raise the version (`npm version 0.20.0 --no-git-tag-version`), push `main`, wait for a green build, then push a tag:
 
 ```bash
-git tag -a v0.20.0 -m "ATLAS Notetaker v0.20.0"
+git tag -a v0.20.0 -m "Inkarium v0.20.0"
 git push origin v0.20.0
 ```
 

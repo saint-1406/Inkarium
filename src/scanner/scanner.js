@@ -921,7 +921,7 @@ export function createScanner({ engine, saveNote, download, copy, onClosed = () 
 
   /** What each page took: for the person who measures speed and memory on a phone. */
   function report() {
-    const lines = [`ATLAS ${typeof __VERSION__ === 'string' ? __VERSION__ : ''} · ${engine.info?.engine ?? engine.kind}`.trim()];
+    const lines = [`Inkarium ${typeof __VERSION__ === 'string' ? __VERSION__ : ''} · ${engine.info?.engine ?? engine.kind}`.trim()];
     if (engine.info?.abi) lines.push(`ABI ${engine.info.abi} · ${engine.info.cores ?? '?'} cores · memoryClass ${engine.info.memoryClass ?? '?'} MB`);
     pages.forEach((p, i) => {
       const r = p.result;

@@ -78,8 +78,8 @@ export function isNewer(candidate, current) {
   return false;
 }
 
-const RELEASES = 'https://api.github.com/repos/saint-1406/ATLASTaker/releases/latest';
-const RELEASE_PAGE = 'https://github.com/saint-1406/ATLASTaker/releases/latest';
+const RELEASES = 'https://api.github.com/repos/saint-1406/Inkarium/releases/latest';
+const RELEASE_PAGE = 'https://github.com/saint-1406/Inkarium/releases/latest';
 let releaseCache = null; // { at, value }: GitHub is asked at most once an hour
 
 /** The newest release on GitHub, for the page's "update" line: { version, current, newer, notes, page }. */
@@ -87,7 +87,7 @@ async function latestRelease(fetchImpl = fetch) {
   if (releaseCache && Date.now() - releaseCache.at < 60 * 60 * 1000) return releaseCache.value;
   let res;
   try {
-    res = await fetchImpl(RELEASES, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'ATLAS-Notetaker' }, signal: AbortSignal.timeout(15_000) });
+    res = await fetchImpl(RELEASES, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Inkarium' }, signal: AbortSignal.timeout(15_000) });
   } catch (err) {
     throw new HttpError(503, `GitHub: ${err.message}`);
   }
@@ -104,13 +104,13 @@ async function latestRelease(fetchImpl = fetch) {
 async function releaseWithoutApi(fetchImpl, apiStatus) {
   let res;
   try {
-    res = await fetchImpl(RELEASE_PAGE, { redirect: 'manual', headers: { 'User-Agent': 'ATLAS-Notetaker' }, signal: AbortSignal.timeout(15_000) });
+    res = await fetchImpl(RELEASE_PAGE, { redirect: 'manual', headers: { 'User-Agent': 'Inkarium' }, signal: AbortSignal.timeout(15_000) });
   } catch {
     throw new HttpError(502, `GitHub ${apiStatus}`);
   }
   const tag = /\/releases\/tag\/([0-9A-Za-z.-]+)/.exec(res.headers.get('location') ?? '')?.[1];
   if (!tag) throw new HttpError(502, `GitHub ${apiStatus}`);
-  return { tag_name: tag, html_url: `https://github.com/saint-1406/ATLASTaker/releases/tag/${tag}`, body: '' };
+  return { tag_name: tag, html_url: `https://github.com/saint-1406/Inkarium/releases/tag/${tag}`, body: '' };
 }
 
 export function defaultDataDir() {

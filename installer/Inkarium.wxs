@@ -1,26 +1,26 @@
 <!--
-  ATLAS Notetaker installer (WiX 5). Built in CI by .github/workflows/release.yml:
-    wix build installer/ATLASTaker.wxs -d Version=0.2.0 -d StageDir=out/stage -arch x64 -o ATLASTaker.msi
+  Inkarium installer (WiX 5). Built in CI by .github/workflows/release.yml:
+    wix build installer/Inkarium.wxs -d Version=0.2.0 -d StageDir=out/stage -arch x64 -o Inkarium.msi
   Installs per machine into Program Files: the app, its own Node runtime and two shortcuts.
   Notes are not part of the install: they live in %APPDATA%\ATLAS Notetaker and survive uninstall.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package
-    Name="ATLAS Notetaker"
-    Manufacturer="ATLAS"
+    Name="Inkarium"
+    Manufacturer="OCTO"
     Version="$(var.Version)"
     UpgradeCode="5b0c7a52-3c1e-4d8a-9f61-2e4b7d9a1c30"
     Scope="perMachine">
 
-    <MajorUpgrade DowngradeErrorMessage="Уже установлена более новая версия ATLAS Notetaker." />
+    <MajorUpgrade DowngradeErrorMessage="Уже установлена более новая версия Inkarium." />
     <MediaTemplate EmbedCab="yes" />
 
     <Icon Id="AppIcon" SourceFile="$(var.StageDir)\app\assets\icon.ico" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon" />
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/saint-1406/ATLASTaker" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/saint-1406/Inkarium" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
-      <Directory Id="INSTALLFOLDER" Name="ATLAS Notetaker" />
+      <Directory Id="INSTALLFOLDER" Name="Inkarium" />
     </StandardDirectory>
 
     <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
@@ -32,8 +32,8 @@
       <Component Id="StartMenuShortcut">
         <Shortcut
           Id="StartMenuLink"
-          Name="ATLAS Notetaker"
-          Description="Блокнот ATLAS"
+          Name="Inkarium"
+          Description="Inkarium — книги и заметки"
           Target="[INSTALLFOLDER]node\node.exe"
           Arguments="&quot;[INSTALLFOLDER]app\server\launch.js&quot;"
           WorkingDirectory="INSTALLFOLDER"
@@ -47,8 +47,8 @@
       <Component Id="DesktopShortcut">
         <Shortcut
           Id="DesktopLink"
-          Name="ATLAS Notetaker"
-          Description="Блокнот ATLAS"
+          Name="Inkarium"
+          Description="Inkarium — книги и заметки"
           Target="[INSTALLFOLDER]node\node.exe"
           Arguments="&quot;[INSTALLFOLDER]app\server\launch.js&quot;"
           WorkingDirectory="INSTALLFOLDER"
@@ -58,7 +58,7 @@
       </Component>
     </StandardDirectory>
 
-    <Feature Id="Main" Title="ATLAS Notetaker">
+    <Feature Id="Main" Title="Inkarium">
       <ComponentGroupRef Id="AppFiles" />
       <ComponentRef Id="StartMenuShortcut" />
       <ComponentRef Id="DesktopShortcut" />

@@ -1663,7 +1663,7 @@ function refreshChrome() {
   if (!note) return;
   const { info } = note;
   $('#crumb').textContent = titleOf(note);
-  document.title = `${titleOf(note)} — ATLAS`;
+  document.title = `${titleOf(note)} — Inkarium`;
   const comments = info.comments ? count(info.comments, 'comment') : '';
   const words = `${count(info.words, 'word')} · ${count(info.chars, 'char')}`;
   $('#sb-words').textContent = !isAtlas() && comments ? `${words} · ${comments}` : words;

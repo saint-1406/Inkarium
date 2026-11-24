@@ -10997,6 +10997,19 @@ html[data-easter="cats"] body:not(.has-tabbar) .cat-peek {
   margin-top: -0.04em;
 }
 
+/* the publisher after the name: small and quiet, the product keeps the stage */
+.home-brand .home-by {
+  align-self: flex-end;
+  margin: 0 0 0.42em 0.1em;
+  color: var(--ink-dim);
+  font-family: var(--font-ui, system-ui, sans-serif);
+  font-size: 0.24em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 /* light paper: the warm gold of streaks and goals is too pale to read on white; a deeper amber */
 :root[data-skin="cozy"][data-theme="light"] {
   --accent-warm: #a8670e;

@@ -281,7 +281,7 @@ export function callbackPage({ ok, email, reason }) {
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const head = ok ? 'Готово · Done' : 'Не получилось · Did not work';
   const text = ok
-    ? `Вы вошли как <b>${esc(email)}</b>. Можно закрыть эту вкладку и вернуться в ATLAS Notetaker.<br>Signed in as <b>${esc(email)}</b>. You can close this tab and go back to ATLAS Notetaker.`
+    ? `Вы вошли как <b>${esc(email)}</b>. Можно закрыть эту вкладку и вернуться в Inkarium.<br>Signed in as <b>${esc(email)}</b>. You can close this tab and go back to Inkarium.`
     : `Вход не завершён (${esc(reason)}). Попробуйте ещё раз из настроек ATLAS.<br>Sign-in did not finish (${esc(reason)}). Try again from ATLAS settings.`;
-  return `<!doctype html><html><head><meta charset="utf-8"><title>ATLAS Notetaker</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:36em;margin:15vh auto;padding:0 1em;color:#222;background:#f6f3ec}h1{font-weight:600}</style></head><body><h1>${head}</h1><p>${text}</p></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Inkarium</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:36em;margin:15vh auto;padding:0 1em;color:#222;background:#f6f3ec}h1{font-weight:600}</style></head><body><h1>${head}</h1><p>${text}</p></body></html>`;
 }

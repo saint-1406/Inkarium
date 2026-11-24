@@ -1,4 +1,4 @@
-# Welcome to ATLAS
+# Welcome to Inkarium
 
 This is the browser version of the notepad: one file, nothing to install. Everything you write saves itself.
 
@@ -7,7 +7,7 @@ This is the browser version of the notepad: one file, nothing to install. Everyt
 - Your notes are kept in this browser. If you clear its data (history, cookies and site data), the notes go with it.
 - So make a copy now and then: Ctrl+K → “Download all notes”. You get a .zip with the .md files.
 - To bring notes back from files: Ctrl+K → “Import .md”.
-- If there has been no copy for more than a week, ATLAS reminds you itself.
+- If there has been no copy for more than a week, Inkarium reminds you itself.
 
 ## How it works
 

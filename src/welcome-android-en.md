@@ -1,18 +1,18 @@
-# Welcome to ATLAS
+# Welcome to Inkarium
 
-This is ATLAS for Android: notes and a reading library in one app. Everything you write saves itself.
+This is Inkarium for Android: notes and a reading library in one app. Everything you write saves itself.
 
 ## Where the notes live
 
 - Notes and documents are kept in the app on this phone. Uninstalling the app deletes them.
 - So make a copy now and then: the magnifier at the top → “Download all notes”. You get a .zip of .md files, and the phone asks where to save it.
 - To bring notes back from files: magnifier → “Import .md”.
-- If there has been no copy for more than a week, ATLAS reminds you.
+- If there has been no copy for more than a week, Inkarium reminds you.
 
 ## The library
 
 - The books button at the top opens the library. It takes PDF, EPUB, FB2, DOCX, Markdown, TXT and HTML.
-- Even simpler: open a file in any app and choose “Open with” or “Share” → ATLAS.
+- Even simpler: open a file in any app and choose “Open with” or “Share” → Inkarium.
 - A book opens where you stopped. A− and A+ change the text size, ☰ shows the contents, Back returns to the shelf.
 - Select a passage and tap “To a note”: it becomes a quote in that book’s note.
 

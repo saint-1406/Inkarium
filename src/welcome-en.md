@@ -1,11 +1,11 @@
-# Welcome to ATLAS
+# Welcome to Inkarium
 
 This is your notepad: quick, quiet and uncluttered. Everything you write saves itself.
 
 ## How it works
 
 - Text is saved half a second after the last keystroke. There is no Save button: the bottom right corner shows that everything is already on disk.
-- Notes are plain .md files that any app can open. Before every update and once a day ATLAS puts a copy of them in the backups folder, and edits that did not make it to disk are offered back at the next start.
+- Notes are plain .md files that any app can open. Before every update and once a day Inkarium puts a copy of them in the backups folder, and edits that did not make it to disk are offered back at the next start.
 - Choose a heading from the paragraph selector; sections appear in the contents.
 - Screenshots go straight into a note: Win+Shift+S, then Ctrl+V. You can also drag a picture into the text. Click it to see it full screen.
 - Ctrl+K opens the palette: search across your notes and every command. Ctrl+, opens the settings, the language among them.

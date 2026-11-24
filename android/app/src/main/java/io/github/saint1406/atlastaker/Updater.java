@@ -47,10 +47,10 @@ import java.util.concurrent.Executors;
  *   error     { step, message }           step: check | download | verify | install
  */
 final class Updater {
-    private static final String LATEST = "https://api.github.com/repos/saint-1406/ATLASTaker/releases/latest";
+    private static final String LATEST = "https://api.github.com/repos/saint-1406/Inkarium/releases/latest";
     // the same, without the API: GitHub lets each address ask its API only 60 times an hour, and a shared
     // Wi-Fi uses that up. The release page's address names the newest tag; the files have fixed names.
-    private static final String REPO = "https://github.com/saint-1406/ATLASTaker";
+    private static final String REPO = "https://github.com/saint-1406/Inkarium";
     private static final String APK_TYPE = "application/vnd.android.package-archive";
 
     interface Events {
@@ -137,7 +137,7 @@ final class Updater {
             page.setConnectTimeout(20_000);
             page.setReadTimeout(30_000);
             page.setInstanceFollowRedirects(false);
-            page.setRequestProperty("User-Agent", "ATLAS-Notetaker");
+            page.setRequestProperty("User-Agent", "Inkarium");
             page.getResponseCode();
             location = page.getHeaderField("Location");
         } finally {
@@ -147,7 +147,7 @@ final class Updater {
         if (location == null || !location.contains(marker)) throw new IOException("no latest release");
         String tag = location.substring(location.indexOf(marker) + marker.length()).replaceAll("[^0-9A-Za-z.\\-]", "");
         String version = tag.replaceFirst("^v", "");
-        String name = "ATLASTaker-" + version + "-android.apk";
+        String name = "Inkarium-" + version + "-android.apk";
         String base = REPO + "/releases/download/" + tag + "/";
         String digest = null;
         for (String line : readText(base + "SHA256SUMS.txt", false).split("\n")) {
@@ -163,7 +163,7 @@ final class Updater {
             head.setConnectTimeout(20_000);
             head.setReadTimeout(30_000);
             head.setInstanceFollowRedirects(true);
-            head.setRequestProperty("User-Agent", "ATLAS-Notetaker");
+            head.setRequestProperty("User-Agent", "Inkarium");
             if (head.getResponseCode() / 100 != 2) throw new IOException("HTTP " + head.getResponseCode());
             size = head.getContentLengthLong();
         } finally {
@@ -273,7 +273,7 @@ final class Updater {
         try {
             String version = apk.getString("version");
             long total = apk.getLong("size");
-            File file = new File(dir, "ATLASTaker-" + version.replaceAll("[^0-9A-Za-z.]", "") + ".apk");
+            File file = new File(dir, "Inkarium-" + version.replaceAll("[^0-9A-Za-z.]", "") + ".apk");
             connection = open(apk.getString("url"), false);
             MessageDigest sha = MessageDigest.getInstance("SHA-256");
             long done = 0;
@@ -392,7 +392,7 @@ final class Updater {
         connection.setConnectTimeout(20_000);
         connection.setReadTimeout(30_000);
         connection.setInstanceFollowRedirects(true);
-        connection.setRequestProperty("User-Agent", "ATLAS-Notetaker");
+        connection.setRequestProperty("User-Agent", "Inkarium");
         if (api) connection.setRequestProperty("Accept", "application/vnd.github+json");
         int status = connection.getResponseCode();
         if (status / 100 != 2) {

@@ -938,7 +938,7 @@ public class MainActivity extends ComponentActivity {
          */
         @JavascriptInterface
         public void printHtml(String html, String title) {
-            final String name = title == null || title.trim().isEmpty() ? "ATLAS" : title.trim();
+            final String name = title == null || title.trim().isEmpty() ? "Inkarium" : title.trim();
             runOnUiThread(() -> {
                 WebView page = new WebView(MainActivity.this);
                 page.getSettings().setJavaScriptEnabled(false);
@@ -1075,7 +1075,7 @@ public class MainActivity extends ComponentActivity {
         public boolean copy(String text) {
             ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             if (clipboard == null || text == null) return false;
-            clipboard.setPrimaryClip(ClipData.newPlainText("ATLAS", text));
+            clipboard.setPrimaryClip(ClipData.newPlainText("Inkarium", text));
             return true;
         }
 

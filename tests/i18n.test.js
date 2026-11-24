@@ -160,7 +160,7 @@ test('the English welcome notes say what the Russian ones say', () => {
     const a = analyze(read(path.join('src', ru)));
     const b = analyze(read(path.join('src', en)));
     assert.ok(!CYRILLIC.test(read(path.join('src', en))), `${en} is in English`);
-    assert.equal(b.title, 'Welcome to ATLAS');
+    assert.equal(b.title, 'Welcome to Inkarium');
     assert.deepEqual(b.headings.map((h) => h.level), a.headings.map((h) => h.level), en);
     assert.equal(b.codeBlocks, a.codeBlocks, en);
     assert.equal(b.comments, 1, `${en}: the sample comment is a real comment line`);

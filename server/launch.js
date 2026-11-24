@@ -112,7 +112,7 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error(`\nATLAS Notetaker не запустился / did not start:\n  ${err.message}\n`);
+  console.error(`\nInkarium не запустился / did not start:\n  ${err.message}\n`);
   console.error('Журнал сервера / server log: %APPDATA%\\ATLAS Notetaker\\server.log');
   process.exitCode = 1;
 });

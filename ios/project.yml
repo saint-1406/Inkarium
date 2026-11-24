@@ -19,8 +19,8 @@ targets:
     info:
       path: ATLAS/Info.plist
       properties:
-        CFBundleDisplayName: ATLAS
-        CFBundleName: ATLAS
+        CFBundleDisplayName: Inkarium
+        CFBundleName: Inkarium
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: ru
@@ -40,9 +40,9 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIRequiresFullScreen: false
-        NSCameraUsageDescription: ATLAS снимает страницы документов для сканера.
-        NSMicrophoneUsageDescription: ATLAS слушает речь для диктовки в заметку.
-        NSPhotoLibraryAddUsageDescription: ATLAS сохраняет картинки из заметок в Фото.
+        NSCameraUsageDescription: Inkarium снимает страницы документов для сканера.
+        NSMicrophoneUsageDescription: Inkarium слушает речь для диктовки в заметку.
+        NSPhotoLibraryAddUsageDescription: Inkarium сохраняет картинки из заметок в Фото.
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:

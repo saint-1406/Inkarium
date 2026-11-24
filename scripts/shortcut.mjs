@@ -22,7 +22,7 @@ function browserLink() {
     .find((file) => fs.existsSync(file));
   if (!edge) throw new Error('Microsoft Edge не найден');
   return {
-    name: 'ATLAS Notetaker (браузер)',
+    name: 'Inkarium (браузер)',
     target: edge,
     args: `--app="${pathToFileURL(html).href}"`,
     dir,
@@ -33,7 +33,7 @@ function browserLink() {
 
 function serverLink() {
   return {
-    name: 'ATLAS Notetaker',
+    name: 'Inkarium',
     target: process.execPath,
     args: `"${path.join(ROOT, 'server', 'launch.js')}"`,
     dir: ROOT,
@@ -59,7 +59,7 @@ foreach ($dir in $places) {
   $lnk.WorkingDirectory = ${quote(link.dir)}
   $lnk.IconLocation = ${quote(link.icon)}
   $lnk.WindowStyle = ${link.style}
-  $lnk.Description = 'ATLAS Notetaker'
+  $lnk.Description = 'Inkarium'
   $lnk.Save()
   if (Test-Path -LiteralPath $final) { Remove-Item -LiteralPath $final -Force }
   Rename-Item -LiteralPath $temp -NewName (Split-Path $final -Leaf)

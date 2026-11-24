@@ -9,7 +9,7 @@ import { sha256Hex } from './checks.js';
 import { ApocryphaError } from './client.js';
 
 /** Where the collection lives: the repository, its branch and the folder. */
-export const COLLECTION_REPO = 'saint-1406/ATLASTaker';
+export const COLLECTION_REPO = 'saint-1406/Inkarium';
 export const COLLECTION_URL = `https://raw.githubusercontent.com/${COLLECTION_REPO}/main/apocrypha-books/`;
 const CACHE_KEY = 'atlas.apocrypha.collection';
 const PER_PAGE = 40;

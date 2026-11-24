@@ -194,7 +194,7 @@ export function drawHome(root, ctx) {
       ),
       h('p', { class: 'home-hello' }, greeting(profile.name)),
       // the emblem before the word, in the word's own colour (logo.js, the same as the app's icon)
-      h('h1', { class: 'home-brand' }, logoMark('home-logo'), h('span', {}, 'ATLAS')),
+      h('h1', { class: 'home-brand' }, logoMark('home-logo'), h('span', {}, 'Inkarium'), h('small', { class: 'home-by' }, 'by OCTO')),
       h('p', { class: 'home-tagline' }, t('home.tagline')),
     ),
     h('div', { class: 'home-body' }, book, goal, books, sections, notesBlock),

@@ -207,7 +207,7 @@ export async function rebuildPdf(sources, plan) {
   const author = main.getAuthor();
   if (title) out.setTitle(title);
   if (author) out.setAuthor(author);
-  out.setProducer('ATLAS Notetaker');
+  out.setProducer('Inkarium by OCTO');
   // copy each source's pages in one go (shared fonts and pictures are copied once)
   const wanted = new Map(); // src → sorted unique page indexes
   for (const p of plan) (wanted.get(p.src) ?? wanted.set(p.src, new Set()).get(p.src)).add(p.page - 1);
@@ -235,7 +235,7 @@ export async function rebuildPdf(sources, plan) {
  * The boxes are fractions of the page as shown, so pdf.js turns them into the page's own coordinates
  * (rotation and crop box included).
  */
-export async function pdfWithMarks(bytes, marks, { author = 'ATLAS', texts = [] } = {}) {
+export async function pdfWithMarks(bytes, marks, { author = 'Inkarium', texts = [] } = {}) {
   const shown = await loadPdf(bytes);
   try {
     const pdf = await loadForEdit(bytes);

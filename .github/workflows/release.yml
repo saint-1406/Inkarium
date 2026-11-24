@@ -63,8 +63,8 @@ jobs:
           New-Item -ItemType Directory -Force out | Out-Null
           # absolute: WiX resolves <Files Include> against the .wxs folder, not the working directory
           $stage = (Resolve-Path out/stage).Path
-          $msi = "out/ATLASTaker-${{ steps.version.outputs.value }}-x64.msi"
-          wix build installer/ATLASTaker.wxs -arch x64 `
+          $msi = "out/Inkarium-${{ steps.version.outputs.value }}-x64.msi"
+          wix build installer/Inkarium.wxs -arch x64 `
             -d Version=${{ steps.version.outputs.value }} `
             -d "StageDir=$stage" `
             -o $msi
@@ -77,11 +77,11 @@ jobs:
       - name: Portable zip
         shell: pwsh
         run: |
-          $portable = "out/portable/ATLAS Notetaker"
+          $portable = "out/portable/Inkarium"
           New-Item -ItemType Directory -Force $portable | Out-Null
           Copy-Item -Recurse out/stage/* $portable
           Copy-Item installer/portable/* $portable
-          Compress-Archive -Path $portable -DestinationPath out/ATLASTaker-${{ steps.version.outputs.value }}-portable.zip
+          Compress-Archive -Path $portable -DestinationPath out/Inkarium-${{ steps.version.outputs.value }}-portable.zip
 
       - uses: actions/upload-artifact@v4
         with:
@@ -164,7 +164,7 @@ jobs:
           gradle -p android assembleRelease --no-daemon --stacktrace
           version=$(node -p "require('./package.json').version")
           mkdir -p out
-          cp android/app/build/outputs/apk/release/app-release.apk "out/ATLASTaker-$version-android.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "out/Inkarium-$version-android.apk"
           ls -l out
 
       # An APK signed with any other key would be refused over the installed one (and tempt people to
@@ -215,7 +215,7 @@ jobs:
           test -f "$app/www/index.html" || { echo "::error::the page is not in the app"; exit 1; }
           mkdir -p out/ipa/Payload
           cp -R "$app" out/ipa/Payload/
-          (cd out/ipa && zip -qry "../ATLASTaker-$version-ios.ipa" Payload)
+          (cd out/ipa && zip -qry "../Inkarium-$version-ios.ipa" Payload)
           ls -l out/*.ipa
 
       - uses: actions/upload-artifact@v4
@@ -248,7 +248,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" out/* --repo "${{ github.repository }}" --title "ATLAS Notetaker ${{ github.ref_name }}" --generate-notes
+        run: gh release create "${{ github.ref_name }}" out/* --repo "${{ github.repository }}" --title "Inkarium ${{ github.ref_name }}" --generate-notes
 
       - name: Replace the files of an existing release
         if: github.event_name == 'workflow_dispatch' && inputs.release != ''

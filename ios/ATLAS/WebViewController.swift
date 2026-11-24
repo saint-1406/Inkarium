@@ -151,7 +151,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             completionHandler(nil)
             return
         }
-        let name = suggestedFilename.isEmpty ? "ATLAS" : suggestedFilename
+        let name = suggestedFilename.isEmpty ? "Inkarium" : suggestedFilename
         let file = folder.appendingPathComponent(name)
         downloads[ObjectIdentifier(download)] = file
         completionHandler(file)

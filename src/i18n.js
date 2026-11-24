@@ -200,7 +200,7 @@ const ru = {
     frameRateHint: (hz) => `Плавнее листание и анимации, чуть больше расход батареи. Выключено: 60 Гц вместо ${hz}`,
     appTheme: 'Тема приложения',
     darkLight: 'Светлая / тёмная',
-    version: (v) => `ATLAS Notetaker ${v}`,
+    version: (v) => `Inkarium ${v}`,
     noSync: 'Синхронизация в этой версии недоступна.',
   },
   readThemes: { app: 'Как в приложении', paper: 'Бумага', light: 'Светлая', dusk: 'Сумерки', night: 'Ночь', contrast: 'Контраст' },
@@ -243,31 +243,31 @@ const ru = {
     peaks: (peaks) => `▲ ${peaks} · 1 слово = 1 м`,
   },
   boot: {
-    title: 'ATLAS не загрузился',
-    text: (error) => `${error}. Закройте окно и запустите ATLAS ещё раз.`,
+    title: 'Inkarium не загрузился',
+    text: (error) => `${error}. Закройте окно и запустите Inkarium ещё раз.`,
     reload: 'Перезагрузить',
   },
   window: {
-    title: 'ATLAS открыт в другом окне',
+    title: 'Inkarium открыт в другом окне',
     saved: 'Писать можно только в одном окне, чтобы правки не перезаписывали друг друга. Здесь всё сохранено.',
     unsaved:
       'Писать можно только в одном окне. Последние правки не дошли до диска, но лежат в аварийной копии — новое окно их подхватит после перезагрузки.',
     continue: 'Продолжить здесь',
   },
   connection: {
-    restartedTitle: 'ATLAS перезапустился',
+    restartedTitle: 'Inkarium перезапустился',
     restartedText: 'Сервер заметок начал новый сеанс. Обновите окно: несохранённый текст лежит в аварийной копии и вернётся.',
     reload: 'Обновить окно',
-    lostTitle: 'Связь с ATLAS потеряна',
-    lostText: 'Сервер заметок не отвечает. Несохранённый текст лежит в аварийной копии этого окна. Запустите ATLAS с ярлыка — текст вернётся.',
+    lostTitle: 'Связь с Inkarium потеряна',
+    lostText: 'Сервер заметок не отвечает. Несохранённый текст лежит в аварийной копии этого окна. Запустите Inkarium с ярлыка — текст вернётся.',
     retry: 'Попробовать снова',
-    reconnectingTitle: 'Переподключаюсь к ATLAS…',
+    reconnectingTitle: 'Переподключаюсь к Inkarium…',
     reconnectingText: 'Связь с сервером заметок прервалась. Окно подождёт его само и продолжит, несохранённый текст не потеряется.',
   },
   restore: {
     kicker: 'Восстановление',
     title: 'Нашлись несохранённые правки',
-    text: (where) => `ATLAS закрылся раньше, чем успел их записать — например, во время обновления. Что не вернёте, не пропадёт: копия ляжет ${where}.`,
+    text: (where) => `Inkarium закрылся раньше, чем успел их записать — например, во время обновления. Что не вернёте, не пропадёт: копия ляжет ${where}.`,
     skip: 'Не возвращать',
     ok: 'Вернуть отмеченное',
     toBackups: 'в папку бэкапов',
@@ -309,7 +309,7 @@ const ru = {
     saving: 'Сохраняю и синхронизирую перед обновлением…',
     downloading: (percent) => `Загружаю обновление… ${percent}%`,
     verified: (version) => `Файл версии ${version} проверен — открываю установку. Заметки и книги останутся.`,
-    permission: 'Разрешите ATLAS устанавливать приложения (Android спросит один раз) и вернитесь — установка продолжится сама.',
+    permission: 'Разрешите Inkarium устанавливать приложения (Android спросит один раз) и вернитесь — установка продолжится сама.',
     failed: {
       check: (error) => `Не удалось проверить обновления: ${error}`,
       download: (error) => `Загрузка прервалась (${error}). Ничего не установлено, данные не тронуты — попробуйте ещё раз.`,
@@ -586,7 +586,7 @@ const ru = {
     wrongType: 'нужна картинка PNG, JPEG, GIF или WebP',
   },
   backup: {
-    zipName: (date) => `ATLAS-заметки-${date}.zip`,
+    zipName: (date) => `Inkarium-заметки-${date}.zip`,
     downloaded: (notes) => `Скачано: ${notes}`,
     imported: (notes) => `Добавлено: ${notes}`,
     onlyHere: (since) => `Заметки хранятся только в этом браузере. ${since}`,
@@ -750,7 +750,7 @@ const ru = {
     closeText: 'Отсканированные страницы ещё не сохранены и пропадут.',
     closeOk: 'Закрыть',
     camera: {
-      denied: 'Нет доступа к камере. Разрешите его ATLAS в настройках телефона — или выберите снимки из галереи.',
+      denied: 'Нет доступа к камере. Разрешите его Inkarium в настройках телефона — или выберите снимки из галереи.',
       missing: 'Камера не найдена. Страницы можно взять из галереи.',
       busy: 'Камера занята другим приложением. Закройте его и попробуйте снова.',
       unsupported: 'Камера здесь недоступна. Страницы можно взять из галереи.',
@@ -815,7 +815,7 @@ const ru = {
     copyReport: 'Скопировать отчёт',
     licenses: 'Лицензии компонентов',
     closeLicenses: 'Закрыть',
-    noOcr: 'Распознавание текста работает в приложении ATLAS для Android. Здесь страницы только выравниваются — их можно сохранить как изображения.',
+    noOcr: 'Распознавание текста работает в приложении Inkarium для Android. Здесь страницы только выравниваются — их можно сохранить как изображения.',
     pageFailed: (n, why) => `Страница ${n} не распознана: ${why}`,
     pageEmpty: (n) => `На странице ${n} текст не найден — проверьте рамку и освещение`,
     pageUnsure: (n) => `Страница ${n} распознана неуверенно — проверьте текст`,
@@ -835,7 +835,7 @@ const ru = {
   // Апокриф: общая библиотека пользователей (src/apocrypha)
   apocrypha: {
     title: 'Апокриф',
-    tagline: 'Книги общественного достояния и то, чем поделились читатели ATLAS',
+    tagline: 'Книги общественного достояния и то, чем поделились читатели Inkarium',
     collection: 'Коллекция · общественное достояние',
     menuHint: 'Бесплатные книги и книги читателей',
     fromReaders: 'От читателей',
@@ -881,7 +881,7 @@ const ru = {
     share: 'Поделиться в Апокриф',
     shareTitle: 'Поделиться в Апокриф',
     checking: 'Проверяю файл…',
-    warning: 'Файл станет доступен всем пользователям ATLAS: его смогут найти и скачать. Копия ляжет в папку «ATLAS Apocrypha» на вашем Google Диске с доступом по ссылке.',
+    warning: 'Файл станет доступен всем пользователям Inkarium: его смогут найти и скачать. Копия ляжет в папку «ATLAS Apocrypha» на вашем Google Диске с доступом по ссылке.',
     rightsCheck: 'У меня есть право делиться этим файлом',
     fieldTitle: 'Название',
     fieldAuthor: 'Автор',
@@ -898,7 +898,7 @@ const ru = {
     tooBig: (size) => `Файл больше ${size}: такой в Апокриф не поместится`,
     emptyFile: 'Файл пустой',
     signIn: 'Чтобы делиться, войдите в Google: Настройки → Синхронизация',
-    consent: 'Чтобы делиться, ATLAS нужен доступ к файлам, которые он сам создаёт на вашем Google Диске. Войдите в Google ещё раз и разрешите его.',
+    consent: 'Чтобы делиться, Inkarium нужен доступ к файлам, которые он сам создаёт на вашем Google Диске. Войдите в Google ещё раз и разрешите его.',
     signInAgain: 'Войти ещё раз',
     cancelled: 'Вход в Google отменён',
     updateApp: 'Обновите приложение, чтобы делиться в Апокриф',
@@ -931,7 +931,7 @@ const ru = {
     find: 'Найти книгу',
     findClose: 'Закрыть поиск (Esc)',
     empty: 'Здесь будут книги и документы для чтения. Добавьте PDF, EPUB, FB2, DOCX, ODT, RTF, Markdown или текст — кнопкой «Добавить» или перетащите файлы сюда.',
-    emptyPhone: 'Здесь будут книги и документы для чтения. Нажмите «Добавить» или откройте файл в другом приложении через «Поделиться → ATLAS».',
+    emptyPhone: 'Здесь будут книги и документы для чтения. Нажмите «Добавить» или откройте файл в другом приложении через «Поделиться → Inkarium».',
     drop: 'Отпустите — документы лягут на полку',
     adding: (n, total) => `Добавляю ${n} из ${total}…`,
     added: (docs) => `Добавлено: ${docs}`,
@@ -1011,7 +1011,7 @@ const ru = {
     stop: 'Остановить диктовку (Esc)',
     unsupported: 'Здесь диктовка недоступна: она работает в Edge, Chrome и в приложении для Android. В Windows можно нажать Win+H.',
     cloud: 'Речь распознаёт сервис браузера: в Edge звук уходит в облако Microsoft, в Chrome — Google.',
-    notAllowed: 'Нет доступа к микрофону — разрешите его для ATLAS',
+    notAllowed: 'Нет доступа к микрофону — разрешите его для Inkarium',
     network: 'Распознавание речи не отвечает: для диктовки здесь нужен интернет',
     language: 'Распознавание не знает этот язык. На телефоне его можно скачать в настройках голосового ввода Google.',
     busy: 'Распознавание речи занято другим приложением — попробуйте ещё раз',
@@ -1067,7 +1067,7 @@ const ru = {
     download: {
       mlkit: 'Для перевода на телефоне нужны языковые модели Google (около 30 МБ на язык). Они скачаются один раз, дальше перевод работает без интернета.',
       browser: 'Браузер скачает свою языковую модель для перевода — один раз, дальше она работает на этом компьютере.',
-      model: 'Для перевода нужна модель (около 120 МБ на направление). Она скачается один раз в папку данных ATLAS, дальше перевод работает без интернета, и текст не покидает компьютер.',
+      model: 'Для перевода нужна модель (около 120 МБ на направление). Она скачается один раз в папку данных Inkarium, дальше перевод работает без интернета, и текст не покидает компьютер.',
       bergamot: 'Без интернета переводит модель из Firefox (Mozilla): около 42 МБ на направление, скачается один раз. Дальше перевод работает без интернета и без лимитов, и текст не покидает устройство.',
     },
     downloadOk: 'Скачать',
@@ -1230,7 +1230,7 @@ const ru = {
     found: (words, date) => `${words} · открыт ${date}`,
   },
   errors: {
-    offline: 'Сервер ATLAS не отвечает',
+    offline: 'Сервер Inkarium не отвечает',
     noNote: (id) => `нет заметки ${id}`,
   },
 };
@@ -1422,7 +1422,7 @@ const en = {
     frameRateHint: (hz) => `Smoother page turns and motion, a little more battery. Off: 60 Hz instead of ${hz}`,
     appTheme: 'App theme',
     darkLight: 'Light / dark',
-    version: (v) => `ATLAS Notetaker ${v}`,
+    version: (v) => `Inkarium ${v}`,
     noSync: 'Sync is not available in this version.',
   },
   readThemes: { app: 'Like the app', paper: 'Paper', light: 'Light', dusk: 'Dusk', night: 'Night', contrast: 'Contrast' },
@@ -1465,31 +1465,31 @@ const en = {
     peaks: (peaks) => `▲ ${peaks} · 1 word = 1 m`,
   },
   boot: {
-    title: 'ATLAS failed to load',
-    text: (error) => `${error}. Close the window and start ATLAS again.`,
+    title: 'Inkarium failed to load',
+    text: (error) => `${error}. Close the window and start Inkarium again.`,
     reload: 'Reload',
   },
   window: {
-    title: 'ATLAS is open in another window',
+    title: 'Inkarium is open in another window',
     saved: 'You can write in one window at a time, so edits never overwrite each other. Everything here is saved.',
     unsaved:
       'You can write in one window at a time. The latest edits did not reach the disk, but they are in the rescue copy — the new window picks them up after a reload.',
     continue: 'Continue here',
   },
   connection: {
-    restartedTitle: 'ATLAS restarted',
+    restartedTitle: 'Inkarium restarted',
     restartedText: 'The notes server started a new session. Reload the window: unsaved text is in the rescue copy and will come back.',
     reload: 'Reload window',
-    lostTitle: 'Lost touch with ATLAS',
-    lostText: 'The notes server is not responding. Unsaved text is in this window’s rescue copy. Start ATLAS from its shortcut and the text will come back.',
+    lostTitle: 'Lost touch with Inkarium',
+    lostText: 'The notes server is not responding. Unsaved text is in this window’s rescue copy. Start Inkarium from its shortcut and the text will come back.',
     retry: 'Try again',
-    reconnectingTitle: 'Reconnecting to ATLAS…',
+    reconnectingTitle: 'Reconnecting to Inkarium…',
     reconnectingText: 'The notes server went quiet. The window waits for it and goes on by itself; unsaved text is not lost.',
   },
   restore: {
     kicker: 'Recovery',
     title: 'Unsaved edits found',
-    text: (where) => `ATLAS closed before it could write them — during an update, for example. Nothing you leave out is lost: a copy goes ${where}.`,
+    text: (where) => `Inkarium closed before it could write them — during an update, for example. Nothing you leave out is lost: a copy goes ${where}.`,
     skip: 'Don’t restore',
     ok: 'Restore selected',
     toBackups: 'to the backups folder',
@@ -1529,7 +1529,7 @@ const en = {
     saving: 'Saving and syncing before the update…',
     downloading: (percent) => `Downloading the update… ${percent}%`,
     verified: (version) => `Version ${version} checked — opening the installer. Your notes and books stay.`,
-    permission: 'Allow ATLAS to install apps (Android asks once) and come back — the update carries on by itself.',
+    permission: 'Allow Inkarium to install apps (Android asks once) and come back — the update carries on by itself.',
     failed: {
       check: (error) => `Could not check for updates: ${error}`,
       download: (error) => `The download stopped (${error}). Nothing was installed and your data is untouched — try again.`,
@@ -1797,7 +1797,7 @@ const en = {
     wrongType: 'a PNG, JPEG, GIF or WebP picture is needed',
   },
   backup: {
-    zipName: (date) => `ATLAS-notes-${date}.zip`,
+    zipName: (date) => `Inkarium-notes-${date}.zip`,
     downloaded: (notes) => `Downloaded: ${notes}`,
     imported: (notes) => `Added: ${notes}`,
     onlyHere: (since) => `Your notes live only in this browser. ${since}`,
@@ -1960,7 +1960,7 @@ const en = {
     closeText: 'The scanned pages are not saved yet and will be lost.',
     closeOk: 'Close',
     camera: {
-      denied: 'No access to the camera. Allow it for ATLAS in the phone settings — or pick photos from the gallery.',
+      denied: 'No access to the camera. Allow it for Inkarium in the phone settings — or pick photos from the gallery.',
       missing: 'No camera found. Pages can come from the gallery.',
       busy: 'Another app is using the camera. Close it and try again.',
       unsupported: 'The camera is not available here. Pages can come from the gallery.',
@@ -2025,7 +2025,7 @@ const en = {
     copyReport: 'Copy the report',
     licenses: 'Component licenses',
     closeLicenses: 'Close',
-    noOcr: 'Text recognition works in the ATLAS app for Android. Here pages are only flattened — they can be saved as pictures.',
+    noOcr: 'Text recognition works in the Inkarium app for Android. Here pages are only flattened — they can be saved as pictures.',
     pageFailed: (n, why) => `Page ${n} was not read: ${why}`,
     pageEmpty: (n) => `No text found on page ${n} — check the frame and the light`,
     pageUnsure: (n) => `Page ${n} was read with little certainty — check the text`,
@@ -2042,10 +2042,10 @@ const en = {
       cancelled: 'stopped',
     },
   },
-  // Apocrypha: the library ATLAS users share (src/apocrypha)
+  // Apocrypha: the library Inkarium users share (src/apocrypha)
   apocrypha: {
     title: 'Apocrypha',
-    tagline: 'Public domain books, and what ATLAS readers shared',
+    tagline: 'Public domain books, and what Inkarium readers shared',
     collection: 'Collection · public domain',
     menuHint: 'Free books, and books from readers',
     fromReaders: 'From readers',
@@ -2091,7 +2091,7 @@ const en = {
     share: 'Share to Apocrypha',
     shareTitle: 'Share to Apocrypha',
     checking: 'Checking the file…',
-    warning: 'Every ATLAS user will be able to find and download this file. A copy goes to the “ATLAS Apocrypha” folder on your Google Drive, open to anyone with the link.',
+    warning: 'Every Inkarium user will be able to find and download this file. A copy goes to the “ATLAS Apocrypha” folder on your Google Drive, open to anyone with the link.',
     rightsCheck: 'I have the right to share this file',
     fieldTitle: 'Title',
     fieldAuthor: 'Author',
@@ -2108,7 +2108,7 @@ const en = {
     tooBig: (size) => `The file is bigger than ${size}: Apocrypha cannot take it`,
     emptyFile: 'The file is empty',
     signIn: 'To share, sign in to Google: Settings → Sync',
-    consent: 'To share, ATLAS needs access to the files it makes on your Google Drive. Sign in to Google again and allow it.',
+    consent: 'To share, Inkarium needs access to the files it makes on your Google Drive. Sign in to Google again and allow it.',
     signInAgain: 'Sign in again',
     cancelled: 'Google sign-in was cancelled',
     updateApp: 'Update the app to share to Apocrypha',
@@ -2141,7 +2141,7 @@ const en = {
     find: 'Find a book',
     findClose: 'Close search (Esc)',
     empty: 'Books and documents to read will live here. Add a PDF, EPUB, FB2, DOCX, ODT, RTF, Markdown or text file with “Add”, or drop files here.',
-    emptyPhone: 'Books and documents to read will live here. Tap “Add”, or open a file in another app and choose “Share → ATLAS”.',
+    emptyPhone: 'Books and documents to read will live here. Tap “Add”, or open a file in another app and choose “Share → Inkarium”.',
     drop: 'Let go to put the documents on the shelf',
     adding: (n, total) => `Adding ${n} of ${total}…`,
     added: (docs) => `Added: ${docs}`,
@@ -2218,7 +2218,7 @@ const en = {
     stop: 'Stop dictating (Esc)',
     unsupported: 'Dictation is not available here: it works in Edge, Chrome and the Android app. On Windows, Win+H works too.',
     cloud: 'Speech is recognized by the browser’s service: Edge sends the sound to Microsoft’s cloud, Chrome to Google’s.',
-    notAllowed: 'No access to the microphone — allow it for ATLAS',
+    notAllowed: 'No access to the microphone — allow it for Inkarium',
     network: 'Speech recognition does not answer: dictation here needs the internet',
     language: 'Speech recognition does not know this language. On a phone it can be downloaded in Google voice typing settings.',
     busy: 'Speech recognition is busy with another app — try again',
@@ -2273,7 +2273,7 @@ const en = {
     download: {
       mlkit: 'Translating on the phone needs Google’s language models (about 30 MB per language). They download once; after that translation works offline.',
       browser: 'The browser will download its translation model — once; after that it works on this computer.',
-      model: 'Translating needs a model (about 120 MB per direction). It downloads once into the ATLAS data folder; after that translation works offline and the text never leaves the computer.',
+      model: 'Translating needs a model (about 120 MB per direction). It downloads once into the Inkarium data folder; after that translation works offline and the text never leaves the computer.',
       bergamot: 'Offline, Firefox’s translation model (Mozilla) translates: about 42 MB per direction, downloaded once. After that translation works without the internet or a limit, and the text never leaves the device.',
     },
     downloadOk: 'Download',
@@ -2436,7 +2436,7 @@ const en = {
     found: (words, date) => `${words} · discovered ${date}`,
   },
   errors: {
-    offline: 'The ATLAS server is not responding',
+    offline: 'The Inkarium server is not responding',
     noNote: (id) => `no note ${id}`,
   },
 };
@@ -2452,13 +2452,13 @@ export const isLang = (value) => ids.includes(value);
 
 const baseOf = (tag) => String(tag ?? '').toLowerCase().split(/[-_]/)[0];
 
-/** The first of the browser's languages that ATLAS speaks; English when none is. */
+/** The first of the browser's languages that Inkarium speaks; English when none is. */
 export function detectLang(preferred = []) {
   return preferred.map(baseOf).find(isLang) ?? 'en';
 }
 
 /**
- * The language to start in: the saved one; else Russian for someone who used ATLAS before it spoke
+ * The language to start in: the saved one; else Russian for someone who used Inkarium before it spoke
  * English (their notes and habits are Russian); else the browser's language.
  */
 export function pickLang({ saved, existing = false, preferred = [] } = {}) {
