@@ -3,6 +3,8 @@
 # person signs it with their own Apple ID when installing (Sideloadly, AltStore or SideStore).
 name: ATLASTaker
 options:
+  # the tools it is meant for: XcodeGen 2.4x and Xcode 26 (the iOS 26 SDK Apple asks for since April 2026)
+  xcodeVersion: "26.0"
   bundleIdPrefix: io.github.saint1406
   deploymentTarget:
     iOS: "15.0"
@@ -26,6 +28,8 @@ targets:
         CFBundleDevelopmentRegion: ru
         CFBundleAllowMixedLocalizations: true
         LSRequiresIPhoneOS: true
+        LSApplicationCategoryType: public.app-category.books
+        UIApplicationSupportsIndirectInputEvents: true
         UILaunchScreen:
           UIColorName: LaunchBackground
         UIStatusBarStyle: UIStatusBarStyleLightContent
@@ -42,6 +46,9 @@ targets:
         UIRequiresFullScreen: false
         NSCameraUsageDescription: Inkarium снимает страницы документов для сканера.
         NSMicrophoneUsageDescription: Inkarium слушает речь для диктовки в заметку.
+        # dictation in the page goes through the system's speech recognition (WebKit uses the Speech
+        # framework): without this line iOS closes the app the moment the microphone button is pressed
+        NSSpeechRecognitionUsageDescription: Inkarium превращает речь в текст заметки.
         NSPhotoLibraryAddUsageDescription: Inkarium сохраняет картинки из заметок в Фото.
         ITSAppUsesNonExemptEncryption: false
     settings:

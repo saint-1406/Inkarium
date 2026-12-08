@@ -186,8 +186,9 @@ jobs:
   # The iPhone app: the same page in a WKWebView (ios/), built unsigned — an Apple ID signs it when it is
   # installed (Sideloadly, AltStore, SideStore). A release goes out without it if it does not build.
   ios:
-    # Intel: the ARM macOS runners were too busy to take the job ("not acquired… capacity constraints")
-    runs-on: macos-15-intel
+    # macOS 26 with Xcode 26: the iOS 26 SDK, which Apple asks every app to be built with since April 2026.
+    # (Intel, macos-15-intel, was used while the ARM runners were too busy; it only had Xcode 16.)
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
 
@@ -200,9 +201,16 @@ jobs:
       - run: npm run build
       - run: node scripts/ios-assets.mjs
 
+      # the newest stable Xcode on the runner (26.x), chosen by name and not left to the image's default
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
       - name: The Xcode project
         run: |
+          xcodebuild -version
           brew install xcodegen
+          xcodegen --version
           cd ios && xcodegen generate
 
       - name: Build the IPA
@@ -213,6 +221,15 @@ jobs:
           xcodebuild -project ios/ATLASTaker.xcodeproj -target ATLASTaker -configuration Release -sdk iphoneos             SYMROOT="$PWD/ios/build" MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build"             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           app=ios/build/Release-iphoneos/ATLASTaker.app
           test -f "$app/www/index.html" || { echo "::error::the page is not in the app"; exit 1; }
+          test -f "$app/PrivacyInfo.xcprivacy" || { echo "::error::the privacy manifest is not in the app"; exit 1; }
+          # what a phone will be told: the name, version, SDK and Xcode it was built with, the oldest iOS
+          plist="$app/Info.plist"
+          for key in CFBundleDisplayName CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion DTSDKName DTXcode NSSpeechRecognitionUsageDescription; do
+            echo "$key = $(/usr/libexec/PlistBuddy -c "Print :$key" "$plist")"
+          done
+          case "$(/usr/libexec/PlistBuddy -c 'Print :DTSDKName' "$plist")" in iphoneos2[6-9]*|iphoneos[3-9]*) ;; *) echo "::error::not built with the iOS 26 SDK"; exit 1 ;; esac
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" = "$version" || { echo "::error::the app's version is not $version"; exit 1; }
+          lipo -info "$app/ATLASTaker"
           mkdir -p out/ipa/Payload
           cp -R "$app" out/ipa/Payload/
           (cd out/ipa && zip -qry "../Inkarium-$version-ios.ipa" Payload)
