@@ -1,0 +1,7 @@
+/* The website only (scripts/web-assets.mjs). Added to an iPhone's Home Screen it fills the screen
+   (viewport-fit=cover); the page keeps clear of the rounded corners and the home indicator, as the
+   iPhone app's web view does. Overlays already add the insets themselves (styles.css). */
+body {
+  box-sizing: border-box;
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}

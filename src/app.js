@@ -3,7 +3,7 @@
 
 import { EditorSelection, Transaction } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import { android, api, ios, rescue } from './bridge.js';
+import { android, api, hosted, ios, rescue } from './bridge.js';
 import { icon } from './icons.js';
 import { fingerFirst } from './touch.js';
 import { flip, motionEnabled, navigate, setMotion, shared, stagger } from './motion.js';
@@ -48,6 +48,8 @@ import welcomeAndroidText from './welcome-android.md';
 import welcomeTextEn from './welcome-en.md';
 import welcomeBrowserTextEn from './welcome-browser-en.md';
 import welcomeAndroidTextEn from './welcome-android-en.md';
+import welcomeIphoneText from './welcome-iphone.md';
+import welcomeIphoneTextEn from './welcome-iphone-en.md';
 import { addReading, avatarNode, createTabBar, dayKey, drawHome, GOALS, shrinkPicture, streakOf, TABS } from './home.js';
 import { createNotesScreen } from './notesScreen.js';
 import { createScanner } from './scanner/scanner.js';
@@ -73,8 +75,8 @@ coverEarly();
 
 const $ = (sel) => document.querySelector(sel);
 const WELCOME = {
-  ru: { server: welcomeText, browser: welcomeBrowserText, android: welcomeAndroidText },
-  en: { server: welcomeTextEn, browser: welcomeBrowserTextEn, android: welcomeAndroidTextEn },
+  ru: { server: welcomeText, browser: welcomeBrowserText, android: welcomeAndroidText, iphone: welcomeIphoneText },
+  en: { server: welcomeTextEn, browser: welcomeBrowserTextEn, android: welcomeAndroidTextEn, iphone: welcomeIphoneTextEn },
 };
 const SAVE_DELAY = 400;
 const LOOK_KEY = 'atlas-notetaker:look';
@@ -281,7 +283,7 @@ async function boot() {
   list = list.filter((note) => !note.trashed);
   const firstRun = !list.length && !saved.welcomed && !trashedNotes.size;
   if (!list.length) {
-    list = [await api.create(saved.welcomed ? '' : WELCOME[prefs.lang][android ? 'android' : inBrowser ? 'browser' : 'server'])];
+    list = [await api.create(saved.welcomed ? '' : WELCOME[prefs.lang][android ? 'android' : ios || (hosted && phone) ? 'iphone' : inBrowser ? 'browser' : 'server'])];
     api.setState({ welcomed: true }).catch(() => {});
   }
   for (const note of list) notes.set(note.id, { ...note, info: analyze(note.content) });
@@ -337,7 +339,7 @@ async function boot() {
       getReading: () => normalizeReading(prefs),
       onReading: setReading,
       onCustomize: () => showAppearance({ pdf: library.openDocKind?.() === 'pdf' }),
-      onReaderColors: (bg, light) => (bg ? (android ?? ios)?.setBars(bg, light) : applyBars()),
+      onReaderColors: (bg, light) => (bg ? (android ?? ios ?? hosted)?.setBars(bg, light) : applyBars()),
       onSystemBars: (reading, shown) => android?.setReading?.(reading, shown),
       onQuote: quoteToNote,
       onOpenNote: (id) => {
@@ -2413,7 +2415,7 @@ function applyLook({ persist = true } = {}) {
 
 /** The phone's status and navigation bars take the page's colour. */
 function applyBars() {
-  (android ?? ios)?.setBars(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(), effectiveTheme() === 'light');
+  (android ?? ios ?? hosted)?.setBars(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(), effectiveTheme() === 'light');
 }
 
 function setLook(patch) {
@@ -2595,7 +2597,7 @@ function menuSections() {
       writingSettings(close),
       // the translator online (translateSettings.js): free, an e-mail raises the daily allowance;
       // not in the single-file browser build, which may not reach the network
-      api.kind === 'browser' && !android && !ios
+      api.kind === 'browser' && !android && !ios && !hosted
         ? null
         : sideGroup(
             t('translate.online.group'),

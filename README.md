@@ -17,8 +17,10 @@ Download from the latest [release](https://github.com/saint-1406/Inkarium/releas
 | `Inkarium-<version>-x64.msi` | **Windows**, installed into Program Files (administrator rights needed), with Start menu and desktop shortcuts. Node is inside: nothing else to install. |
 | `Inkarium-<version>-portable.zip` | **Windows without installing**: unzip anywhere and run `Inkarium.cmd`. Same app, same notes folder as the installed one. |
 | `Inkarium-<version>-android.apk` | **Android 8 and later**: open it on the phone and allow installing from that source. Later versions install over it (or from inside the app); notes and books stay. |
-| `Inkarium-<version>-ios.ipa` | **iPhone and iPad**: an unsigned app that you sign with your own Apple ID while installing it with Sideloadly. A free Apple ID's signature lasts 7 days and is then renewed; notes and books stay. Step by step: [docs/ios-install.md](docs/ios-install.md) (in Russian). |
+| `Inkarium-<version>-ios.ipa` | **iPhone and iPad**, the harder way: an unsigned app that you sign with your own Apple ID while installing it with Sideloadly; a free Apple ID's signature lasts 7 days and is then renewed. The easy way is below the table. |
 | `SHA256SUMS.txt` | The checksums of the files above. |
+
+**iPhone and iPad, the easy way:** open [saint-1406.github.io/Inkarium](https://saint-1406.github.io/Inkarium/) in Safari, then Share → Add to Home Screen. It is the same app as the `.ipa`: it opens full screen, works offline, keeps notes and books on the device and updates itself, with no computer, no Apple ID and nothing to renew. Step by step: [docs/ios-install.md](docs/ios-install.md) (in Russian).
 
 **From source** (Node 22 or later):
 

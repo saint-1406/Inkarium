@@ -1,6 +1,7 @@
 # Tests the app and builds what a release holds: the Windows installer (MSI), the portable Windows
 # zip, the Android app (APK) and the iPhone app (an unsigned IPA, signed by whoever installs it). A pushed tag v* publishes all three as a GitHub release; other runs
-# keep them as artifacts. A manual run with `release` set replaces the files of that existing release.
+# keep them as artifacts. The website (the app in the browser, for iPhones from the Home Screen) is
+# built every time and goes to GitHub Pages with each release. A manual run with `release` set replaces the files of that existing release.
 name: Release builds
 
 on:
@@ -251,6 +252,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: out
+          # the release's files only: the website (github-pages) is published on its own
+          pattern: '{windows,android,ios}'
           merge-multiple: true
 
       # what each file must hash to: a download can be checked (the app checks the APK itself)
@@ -272,3 +275,51 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ inputs.release }}" out/* --repo "${{ github.repository }}" --clobber
+
+  # The website: the page the phone apps hold, with what makes it installable from Safari (scripts/web-assets.mjs)
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/web-assets.mjs out/web
+      - name: Check the site
+        run: |
+          for f in index.html sw.js web.js web.css manifest.webmanifest icons/apple-touch-icon.png icons/icon-512.png dist/app.js dist/reader.js; do
+            test -s "out/web/$f" || { echo "::error::out/web/$f is missing"; exit 1; }
+          done
+          grep -q 'rel="manifest"' out/web/index.html
+          grep -q "inkarium-$(node -p 'require("./package.json").version')-" out/web/sw.js
+          # every file the offline copy names is there
+          node -e '
+            const fs = require("fs");
+            const files = JSON.parse(fs.readFileSync("out/web/sw.js", "utf8").match(/const FILES = (\[[\s\S]*?\]);/)[1]);
+            const missing = files.filter((f) => f !== "./" && !fs.existsSync("out/web/" + f));
+            if (missing.length) { console.error("::error::missing: " + missing.join(", ")); process.exit(1); }
+            console.log(files.length + " files in the offline copy");
+          '
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out/web
+
+  pages:
+    needs: [web, publish]
+    if: always() && needs.web.result == 'success' && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

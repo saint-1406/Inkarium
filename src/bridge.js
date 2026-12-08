@@ -26,6 +26,19 @@ export const ios =
       }
     : null;
 
+/**
+ * The page as a website (GitHub Pages, scripts/web-assets.mjs), most of all on an iPhone, added to the
+ * Home Screen from Safari: no app around it, the notes in the browser's IndexedDB as on Android and
+ * iPhone. The colour of its bars is the page's theme-color.
+ */
+export const hosted =
+  !onServer && /^https?:$/.test(location.protocol) && !android && !ios
+    ? {
+        platform: 'web',
+        setBars: (color) => document.querySelector('meta[name="theme-color"]')?.setAttribute('content', String(color)),
+      }
+    : null;
+
 /** The fields of a library card the page may change. */
 const DOC_FIELDS = ['title', 'author', 'cover', 'position', 'progress', 'opened', 'notesId', 'scale', 'marks', 'bookmarks', 'texts', 'edits', 'shelf', 'series', 'seriesNo', 'finished', 'trashed'];
 const newDoc = (blob, { name, format }) => ({

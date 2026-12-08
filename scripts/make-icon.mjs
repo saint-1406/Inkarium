@@ -202,9 +202,19 @@ const androidAt = process.argv.indexOf('--android');
 // node scripts/make-icon.mjs --ios → the iPhone app's icon: 1024 px, square and opaque (iOS rounds it
 // itself, only at the corners, so the emblem may stand larger than in Android's safe circle)
 const iosAt = process.argv.indexOf('--ios');
-if (iosAt > 0) {
+// node scripts/make-icon.mjs --web <dir> → the website's icons, square and opaque like the iPhone app's:
+// the Home Screen one Safari takes (180 px) and the two a web app manifest names (192 and 512 px)
+const webAt = process.argv.indexOf('--web');
+const opaque = (u, v) => (onEmblem(u, v, { height: 0.62 }) ? INK : ICON_BG);
+if (webAt > 0) {
+  const dir = path.resolve(process.argv[webAt + 1]);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(path.join(dir, 'apple-touch-icon.png'), render(180, opaque));
+  for (const size of [192, 512]) writeFileSync(path.join(dir, `icon-${size}.png`), render(size, opaque));
+  console.log(`иконки сайта записаны в ${dir}`);
+} else if (iosAt > 0) {
   const file = path.join(OUT, '..', 'ios', 'ATLAS', 'Assets.xcassets', 'AppIcon.appiconset', 'icon-1024.png');
-  writeFileSync(file, render(1024, (u, v) => (onEmblem(u, v, { height: 0.62 }) ? INK : ICON_BG)));
+  writeFileSync(file, render(1024, opaque));
   console.log(`иконка iOS записана в ${file}`);
 } else if (androidAt > 0) {
   const res = path.resolve(process.argv[androidAt + 1]);
