@@ -1,7 +1,7 @@
 {
   "name": "atlas-notetaker",
   "productName": "Inkarium",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "description": "Блокнот, в котором каждая заметка — территория на карте.",
   "private": true,
   "type": "module",
