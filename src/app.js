@@ -66,6 +66,8 @@ import { openVersions } from './versions.js';
 import { textStats } from './stats.js';
 import { KEEP_DAYS, noteWriting } from './writing.js';
 import { openYear } from './year.js';
+import { findWord, makeEntry, putEntry, removeEntry, vocabCsv, vocabText } from './vocab.js';
+import { createVocabScreen, openWordCard } from './vocabView.js';
 import { yearFor, yearNumbers, yearSeason } from './yearNumbers.js';
 import { VERSION_EVERY } from './versionRules.js';
 import { htmlPage, toHtml, toText } from './exporters.js';
@@ -165,9 +167,26 @@ const tabBar = createTabBar((tab) => pickTab(tab));
 let apocrypha = null; // the shared library (src/apocrypha/screen.js)
 let readingTimer = 0;
 let noteFolders = []; // the notes' folders in order (noteFolders.js); each note names its own
+let vocab = []; // the person's words (vocab.js), removed ones kept as marks of removal
 // the document scanner (src/scanner): on Android, where the app reads text on the phone; elsewhere none
 const scanEngine = androidEngine(android);
 let scanner = null;
+// My vocabulary: the words written down while reading (vocabView.js)
+const vocabScreen = createVocabScreen({
+  getList: () => vocab,
+  onAdd: () => addWord({ word: '', context: '', book: null }),
+  onEdit: (entry) => editWord(entry),
+  onCopy: async (entries) => {
+    try {
+      await api.copy(vocabText(entries));
+      toast(t('vocab.copied', count(entries.length, 'word')));
+    } catch {
+      toast(t('translate.copyFailed'));
+    }
+  },
+  onExport: (entries) => api.download(t('vocab.fileName'), vocabCsv(entries, t('vocab.csvHeader')), 'text/csv;charset=utf-8'),
+  onBack: () => closeVocab(),
+});
 const notesScreen = createNotesScreen({
   getNotes: () => [...notes.values()],
   getSaved: () => noteFolders,
@@ -266,6 +285,7 @@ async function boot() {
   readingLog.year = mergeDayLogs(saved.readYear, readingLog.days);
   if (Number.isInteger(saved.readGoal)) readingLog.goal = saved.readGoal;
   if (Array.isArray(saved.noteFolders)) noteFolders = saved.noteFolders;
+  if (Array.isArray(saved.vocab)) vocab = saved.vocab;
   // 0.13 brought the cosy look: every install is moved to it once (the theme can be changed back in Settings)
   // (quiet: a move made for the person, not their choice — a look set on another device wins over it)
   if ((saved.lookVersion ?? 0) < LOOK_VERSION) {
@@ -341,6 +361,7 @@ async function boot() {
       api,
       phone,
       translator,
+      onVocab: (word) => addWord(word),
       getReading: () => normalizeReading(prefs),
       onReading: setReading,
       onCustomize: () => showAppearance({ pdf: library.openDocKind?.() === 'pdf' }),
@@ -398,7 +419,7 @@ async function boot() {
   setInterval(tickPace, 10_000);
   markReady();
   // the app opens on the main page, where the person picks where to go
-  document.body.append(homeEl, notesScreen.node, ...(apocrypha ? [apocrypha.node] : []), tabBar.node);
+  document.body.append(homeEl, notesScreen.node, vocabScreen.node, ...(apocrypha ? [apocrypha.node] : []), tabBar.node);
   new MutationObserver(updateTabs).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   readingClock = setInterval(countReading, 30_000);
   showAvatar();
@@ -509,6 +530,7 @@ async function applySyncedSettings() {
   readingLog.year = mergeDayLogs(saved.readYear, readingLog.days);
   if (Number.isInteger(saved.readGoal)) readingLog.goal = saved.readGoal;
   if (Array.isArray(saved.noteFolders)) noteFolders = saved.noteFolders;
+  if (Array.isArray(saved.vocab)) vocab = saved.vocab;
   if ((saved.lang === 'ru' || saved.lang === 'en') && saved.lang !== prefs.lang) {
     prefs.lang = saved.lang;
     applyLanguage({ persist: false });
@@ -516,6 +538,7 @@ async function applySyncedSettings() {
   } else applyLook({ persist: false });
   showAvatar();
   notesScreen.refresh();
+  vocabScreen.refresh();
   if (!homeEl.hidden && sideMenu?.isOpen?.() !== true) await showHome();
 }
 
@@ -546,6 +569,7 @@ async function receiveIncoming() {
 /** The shelf over the notes (with `pick`, the file picker too): dictation stops, the text is saved. */
 function openLibrary({ pick = false } = {}) {
   if (!library) return;
+  if (!pick) hideVocab();
   if (dictation?.listening) dictation.stop();
   flushSave();
   if (pick) return library.pickFiles();
@@ -813,6 +837,7 @@ async function openNoteNow(id, { transition = 'reveal', origin } = {}) {
   const note = notes.get(id);
   if (!note || suspended || lost) return;
   if (atlas?.isOpen) atlas.hide();
+  hideVocab();
   if (id === currentId) {
     if (!notesScreen.isOpen()) editor.view.focus();
     return;
@@ -2351,6 +2376,7 @@ function applyLanguage({ persist = true } = {}) {
     notesBack.setAttribute('aria-label', t('notesScreen.toList'));
   }
   notesScreen.refresh();
+  vocabScreen.refresh();
   if (persist) api.setState({ lang: prefs.lang }).catch(() => {});
   applyLook({ persist: false });
   if (!editor) return;
@@ -2511,6 +2537,12 @@ const percentOf = (progress) => `${Math.round(Math.max(0, Math.min(1, progress |
  * What the side menu shows, section by section (sidemenu.js). Each is drawn when shown, so it tells
  * what is true now. `close(then)` slides the menu away and then does the thing.
  */
+/** "12 words", or how to begin when there are none. */
+const vocabHint = () => {
+  const n = vocab.filter((e) => !e.trashed).length;
+  return n ? count(n, 'word') : t('vocab.menuHint');
+};
+
 function menuSections() {
   const c = () => copy();
   return {
@@ -2528,6 +2560,7 @@ function menuSections() {
         sideItem({ icon: '◴', text: t('versions.title'), chevron: true, run: () => close(showVersions) }),
         sideItem({ icon: '∑', text: t('stats.title'), chevron: true, run: () => close(showWritingStats) }),
         sideItem({ icon: '✦', text: t('year.title'), chevron: true, run: () => close(() => showYear()) }),
+        sideItem({ icon: 'Aa', text: t('vocab.title'), hint: vocabHint(), chevron: true, run: () => close(() => openVocab('home')) }),
       ),
       sideGroup(
         t('side.files'),
@@ -2575,6 +2608,7 @@ function menuSections() {
           sideItem({ icon: '▥', text: t('side.openLibrary'), kbd: 'Ctrl+O', run: () => close(() => openLibrary()) }),
           sideItem({ icon: '⇡', text: t('side.addDocument'), hint: t('side.addDocumentHint'), run: () => close(() => openLibrary({ pick: true })) }),
           sideItem({ icon: '🗑', text: t('trash.title'), run: () => close(() => trashView?.open('docs')) }),
+          sideItem({ icon: 'Aa', text: t('vocab.title'), hint: vocabHint(), chevron: true, run: () => close(() => openVocab('library')) }),
         ),
         sideGroup(null, sideItem({ icon: 'Aa', text: t('side.readLook'), hint: t('side.readLookHint'), chevron: true, run: () => close(() => showAppearance()) })),
       ];
@@ -2625,8 +2659,12 @@ function menuSections() {
     ],
     account: (close) => [
       profileSection(),
-      // "My year": the year in books and notes, as slides (year.js)
-      sideGroup(null, sideItem({ icon: '✦', text: t('year.title'), hint: t('year.menuHint', yearFor()), chevron: true, run: () => close(() => showYear()) })),
+      // "My year" (year.js) and the words written down while reading (vocabView.js)
+      sideGroup(
+        null,
+        sideItem({ icon: '✦', text: t('year.title'), hint: t('year.menuHint', yearFor()), chevron: true, run: () => close(() => showYear()) }),
+        sideItem({ icon: 'Aa', text: t('vocab.title'), hint: vocabHint(), chevron: true, run: () => close(() => openVocab('home')) }),
+      ),
       // the whole trash (notes, books and marks), opened on whichever part has something in it
       sideGroup(null, sideItem({ icon: '🗑', text: t('trash.title'), chevron: true, run: () => close(() => trashView?.open()) })),
       // Apocrypha, the shared library: books in the public domain, and what readers share
@@ -2749,6 +2787,78 @@ async function showApocrypha() {
 
 function hideApocrypha() {
   apocrypha?.hide();
+  // the vocabulary is a step in too: whatever replaces Apocrypha replaces it as well
+  hideVocab();
+}
+
+// ---------- My vocabulary (vocab.js, vocabView.js) ----------
+
+let vocabFrom = 'home';
+
+function saveVocab(list) {
+  vocab = list;
+  api.setState({ vocab }).catch(() => toast(t('vocab.saveFailed')));
+  vocabScreen.refresh();
+}
+
+/** The card of a new word: from the reader (with its sentence and book) or typed by hand. */
+function addWord({ word = '', context = '', book = null } = {}) {
+  openWordCard({
+    entry: { word, context, book },
+    existing: word ? findWord(vocab, word) : null,
+    translator,
+    openLink: (url) => api.openExternal(url),
+    onSave: (fields) => {
+      const entry = makeEntry({ ...fields, book });
+      if (!entry) return;
+      saveVocab(putEntry(vocab, entry));
+      toast(t('vocab.saved', entry.word), vocabScreen.isOpen() ? {} : { timeout: 6000, action: { text: t('vocab.open'), run: () => openVocab(library?.isOpen() ? 'library' : 'home') } });
+    },
+  });
+}
+
+function editWord(entry) {
+  openWordCard({
+    entry,
+    isNew: false,
+    translator,
+    openLink: (url) => api.openExternal(url),
+    onSave: (fields) => saveVocab(putEntry(vocab, { ...entry, ...fields })),
+    onDelete: () => {
+      const before = vocab;
+      saveVocab(removeEntry(vocab, entry.id));
+      toast(t('vocab.deleted', entry.word), { timeout: 6000, action: { text: t('vocab.undo'), run: () => saveVocab(putEntry(before, entry)) } });
+    },
+  });
+}
+
+/** The vocabulary screen, a step in from the menu, the library or the main page. */
+function openVocab(from = 'home') {
+  vocabFrom = from;
+  sideMenu?.close?.();
+  navigate('forward', () => {
+    closeIndexPanel();
+    if (library?.isOpen()) library.close();
+    hideNotes();
+    apocrypha?.hide();
+    hideHome();
+    vocabScreen.show({ focus: !phone });
+    updateTabs();
+  });
+}
+
+function closeVocab() {
+  navigate('back', async () => {
+    hideVocab();
+    if (vocabFrom === 'library') await openLibrary();
+    else await showHome();
+  });
+}
+
+function hideVocab() {
+  if (!vocabScreen.isOpen()) return;
+  vocabScreen.hide();
+  updateTabs();
 }
 
 // where Apocrypha was opened from: its back button goes there again
@@ -2783,10 +2893,11 @@ function updateTabs() {
   const libraryOpen = document.documentElement.classList.contains('library-open');
   const notesOpen = notesScreen.isOpen();
   const apocryphaOpen = Boolean(apocrypha?.isOpen());
-  const hideBar = homeEl.hidden && !libraryOpen && !notesOpen && !apocryphaOpen;
+  const vocabOpen = vocabScreen.isOpen();
+  const hideBar = homeEl.hidden && !libraryOpen && !notesOpen && !apocryphaOpen && !vocabOpen;
   if (tabBar.node.hidden !== hideBar) tabBar.node.hidden = hideBar;
   document.body.classList.toggle('has-tabbar', !tabBar.node.hidden);
-  tabBar.select(libraryOpen ? 'library' : notesOpen ? 'notes' : apocryphaOpen ? 'apocrypha' : 'home');
+  tabBar.select(libraryOpen ? 'library' : notesOpen ? 'notes' : apocryphaOpen ? 'apocrypha' : vocabOpen ? 'vocab' : 'home');
 }
 
 /** Which tab the screen is on now: the order of the tabs is the way a change between them moves. */
@@ -2919,6 +3030,8 @@ function commandList() {
     },
     { icon: '⚙', title: t('commands.settings'), kbd: 'Ctrl+,', keywords: 'settings настройки accent акцент цвет font шрифт size размер', run: showSettings },
     { icon: '✦', title: t('year.title'), keywords: 'my year мой год итоги year review recap статистика stats', run: () => showYear() },
+    { icon: 'Aa', title: t('vocab.title'), keywords: 'vocabulary words dictionary словарь слова перевод translation', run: () => openVocab('home') },
+    { icon: '＋', title: t('vocab.add'), keywords: 'add word vocabulary добавить слово словарь', run: () => addWord() },
     {
       icon: '⇄',
       title: t('commands.otherLang'),
@@ -3216,6 +3329,10 @@ window.__atlas = {
     }
     if (focusMode) {
       toggleFocus(false);
+      return true;
+    }
+    if (vocabScreen.isOpen()) {
+      closeVocab();
       return true;
     }
     if (notesScreen.isOpen() || apocrypha?.isOpen()) {

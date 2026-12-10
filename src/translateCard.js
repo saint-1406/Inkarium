@@ -221,9 +221,34 @@ export function createTranslator({ api, android = null }) {
     go();
   }
 
+  /**
+   * A short text translated without the card (the vocabulary's "Translate"): the first engine that is
+   * ready, MyMemory falling back to the device. Nothing is downloaded here: an error with code
+   * 'download' says a model has to be fetched first (the card does that).
+   */
+  async function translateText(text) {
+    const source = String(text ?? '').trim();
+    const way = directionOf(source);
+    if (!way) throw Object.assign(new Error(t('translate.noWords')), { code: 'nowords' });
+    const pair = `${way.from}-${way.to}`;
+    for (const list of onlineOff ? [offline] : [engines, offline]) {
+      const picked = await pickEngine(list, pair);
+      if (!picked) continue;
+      if (picked.state === 'download') throw Object.assign(new Error(t(`translate.download.${picked.engine.name}`)), { code: 'download' });
+      try {
+        return await translateWith(picked.engine, pair, source);
+      } catch (err) {
+        if (err?.code === 'quota') onlineOff = true;
+        if (list === offline || !['quota', 'network', 'nonsense'].includes(err?.code)) throw err;
+      }
+    }
+    throw Object.assign(new Error(t('translate.unavailable')), { code: 'unavailable' });
+  }
+
   return {
     open,
     close,
+    translateText,
     isOpen: () => Boolean(card),
     /** Firefox's offline model: null where there is none; else { ready } for both directions. */
     async offline() {

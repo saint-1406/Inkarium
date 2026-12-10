@@ -8,6 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { settingsOf, SETTING_KEYS, stampSettings } from '../src/sync/merge.js';
 import { versionsToKeep } from '../src/versionRules.js';
+import { validVocab } from '../src/vocab.js';
 
 export const ID_RE = /^n-[a-z0-9]{6,40}$/;
 export const ASSET_RE = /^a-[a-z0-9]{6,40}\.(png|jpg|gif|webp)$/;
@@ -51,6 +52,8 @@ const STATE_RULES = {
   readGoal: (v) => Number.isInteger(v) && v >= 5 && v <= 600,
   // the same minutes, kept 400 days, for "My year" (src/year.js)
   readYear: (v) => dayLog(v, 0) && Object.values(v).every((m) => m < 1440),
+  // the person's words with their translations (src/vocab.js)
+  vocab: validVocab,
   // writing (0.17): the statistics strip over a note, the formatting bar and its tools (src/formatBar.js),
   // what focus mode dims (src/focusDim.js)
   statsBar: (v) => typeof v === 'boolean',

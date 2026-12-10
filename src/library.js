@@ -18,6 +18,7 @@ import { createFind } from './readerFind.js';
 import { changedKeys, createSteps, stepButtons, stepKey } from './undo.js';
 import { flip, navigate, pressPoint, restagger, stagger } from './motion.js';
 import { rangeText, tidyText } from './reader/copyText.js';
+import { sentenceAround } from './vocab.js';
 
 /** A link from a note back to a place in a document: atlas:<document>#<mark>. */
 export const DOC_LINK_RE = /^atlas:(d-[a-z0-9]{6,40})(?:#(m-[a-z0-9]{4,40}))?$/;
@@ -54,9 +55,11 @@ function loadReader() {
  * appearance screen; onReaderColors(bg, light) tells the page colour of the reading theme (null: the
  * reader closed). onQuote(doc, text, where) → { id, title } of the note the quote went to;
  * onOpenNote(id) shows a note; onLink(url) opens a web link; onClose() runs when the shelf goes away.
- * translator: translateCard.js, for the selection bar's "Translate".
+ * translator: translateCard.js, for the selection bar's "Translate". onVocab({ word, context, book }):
+ * the selected word goes to the vocabulary (vocabView.js); with it, the bar has "To vocabulary" in place
+ * of "Translate" (the card of the word can translate too).
  */
-export function createLibrary({ api, phone = false, getReading, onReading, onCustomize, onReaderColors, onSystemBars, onQuote, onOpenNote, onLink, onClose, onOpenTrash = null, onTrash = null, onShare = null, onApocrypha = null, translator = null }) {
+export function createLibrary({ api, phone = false, getReading, onReading, onCustomize, onReaderColors, onSystemBars, onQuote, onOpenNote, onLink, onClose, onOpenTrash = null, onTrash = null, onShare = null, onApocrypha = null, translator = null, onVocab = null }) {
   const lib = api.library;
   let docs = []; // the documents on the shelf
   let trashedDocs = []; // those in the trash: whole (file, place, marks), out of every list until restored
@@ -179,6 +182,8 @@ export function createLibrary({ api, phone = false, getReading, onReading, onCus
   // a bookmark at the selected passage, its words kept with it (addBookmark)
   const bookmarkSelButton = h('button', { type: 'button', class: 'rd-sel-btn rd-sel-icon', onclick: () => addBookmark() }, icon('bookmark'));
   const translateButton = h('button', { type: 'button', class: 'rd-sel-btn', onclick: () => translateSelection() }, icon('translate'), translateText);
+  const vocabText = h('span');
+  const vocabButton = h('button', { type: 'button', class: 'rd-sel-btn', onclick: () => addToVocab() }, icon('vocab'), vocabText);
   const copyText = h('span');
   const copyButton = h('button', { type: 'button', class: 'rd-sel-btn', onclick: () => copySelected() }, icon('copy'), copyText);
   // a book by pages: the selection goes on over the page turn (carryOn), its end chosen on the next page
@@ -189,8 +194,9 @@ export function createLibrary({ api, phone = false, getReading, onReading, onCus
     h('div', { class: 'rd-swatches' }, swatches),
     copyButton,
     commentButton,
-    translator ? translateButton : null,
+    translator && !onVocab ? translateButton : null,
     quoteButton,
+    onVocab ? vocabButton : null,
     bookmarkSelButton,
     carryButton,
   );
@@ -415,6 +421,8 @@ export function createLibrary({ api, phone = false, getReading, onReading, onCus
     translateText.textContent = t('translate.button');
     copyText.textContent = t('reader.copy');
     translateButton.title = t('commands.translate');
+    vocabText.textContent = t('vocab.toVocab');
+    vocabButton.title = t('vocab.toVocabTitle');
     selBar.setAttribute('aria-label', t('reader.marks.bar'));
     for (const swatch of swatches) {
       swatch.title = t('reader.marks.highlight', t(`reader.marks.colors.${swatch.dataset.color}`));
@@ -1872,6 +1880,60 @@ export function createLibrary({ api, phone = false, getReading, onReading, onCus
       rect: range.getBoundingClientRect(),
       toNote: { title: t('translate.toNoteReader'), run: (translation) => sendQuote(doc, translation, where) },
     });
+  }
+
+  /** The selected word (or a few) to the vocabulary, with the sentence it stands in and the book. */
+  function addToVocab() {
+    const range = selected;
+    if (!onVocab || !reading?.controller || !range || range.collapsed) return;
+    const { doc, controller } = reading;
+    const word = passage(controller, range, 200);
+    let context = '';
+    try {
+      context = sentenceOf(range);
+    } catch {
+      // the sentence is a help, not a must
+    }
+    hideSelBar();
+    range.startContainer.ownerDocument.getSelection?.()?.removeAllRanges();
+    onVocab({ word, context, book: { id: doc.id, title: doc.title || doc.name } });
+  }
+
+  /** The sentence a selection is in: its paragraph (or line block), cut at the sentence's ends. */
+  function sentenceOf(range) {
+    const start = range.startContainer;
+    const el = start.nodeType === 1 ? start : start.parentElement;
+    const block = el?.closest('p, li, blockquote, dd, dt, td, th, h1, h2, h3, h4, h5, h6, .textLayer') ?? el?.parentElement;
+    if (!block) return '';
+    // the block's text, piece by piece: a PDF's text layer has a span per line with no space between
+    // them ("keeper" + "climbed"), so its lines are joined with one (a line ending in "-" goes on as is)
+    const pdfLines = block.matches('.textLayer') || Boolean(block.closest('.textLayer'));
+    const walker = range.startContainer.ownerDocument.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    let text = '';
+    let from = -1;
+    let to = -1;
+    let last = null;
+    for (let node; (node = walker.nextNode()); ) {
+      if (pdfLines && last && node.parentElement !== last.parentElement && !/[\s-]$/.test(text) && !/^\s/.test(node.data)) text += ' ';
+      if (node === range.startContainer) from = text.length + range.startOffset;
+      if (node === range.endContainer) to = text.length + range.endOffset;
+      text += node.data;
+      last = node;
+    }
+    if (from < 0) {
+      // the selection starts at an element, not in a text: count the characters before it
+      const before = range.startContainer.ownerDocument.createRange();
+      before.selectNodeContents(block);
+      before.setEnd(range.startContainer, range.startOffset);
+      from = before.toString().length;
+    }
+    if (to < from) to = from + range.toString().length;
+    // the sentence finder folds runs of spaces into one: the places move with them
+    const fold = (s) => s.replace(/\s+/g, ' ');
+    const lead = fold(text).length - fold(text).trimStart().length;
+    const at = Math.max(0, fold(text.slice(0, from)).length - lead);
+    const end = Math.max(at, fold(text.slice(0, to)).length - lead);
+    return sentenceAround(fold(text).trimStart(), at, end);
   }
 
   // ---------- marks ----------

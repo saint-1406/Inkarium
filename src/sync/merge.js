@@ -3,6 +3,8 @@
 // sync (the "base"), and does what they decide. One rule above all: nothing is lost. A note changed
 // on both sides keeps both versions; a deletion wins only over a copy nobody touched since.
 
+import { mergeVocab } from '../vocab.js';
+
 /** A short fingerprint of a string (cyrb53): enough to tell "changed" from "the same". */
 export function fingerprint(text) {
   let h1 = 0xdeadbeef;
@@ -124,6 +126,8 @@ export const SETTING_KEYS = [
   'readGoal',
   // the minutes read per day over 400 days, for "My year" (0.21)
   'readYear',
+  // the person's vocabulary (0.22, src/vocab.js): merged word by word
+  'vocab',
   // writing (0.17): the statistics strip, the formatting bar and its tools, what focus dims, and the
   // writing logs (written per day and the text's growth per day, src/writing.js). The PIN is not here:
   // it locks one device.
@@ -206,6 +210,10 @@ export function mergeSettings(local, remote) {
     }
     if ((key === 'writeDays' || key === 'growDays' || key === 'readYear') && hasL && hasR) {
       value = mergeWriting(local.values[key], remote.values[key]);
+      when = Math.max(la, ra, 1);
+    }
+    if (key === 'vocab' && hasL && hasR) {
+      value = mergeVocab(local.values[key], remote.values[key]);
       when = Math.max(la, ra, 1);
     }
     values[key] = value;
