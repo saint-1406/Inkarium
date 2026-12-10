@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { countWords, longestRun, personaOf, yearFor, yearNumbers, yearSeason } from '../src/yearNumbers.js';
+import { countWords, longestRun, personaOf, wordsOf, yearFor, yearNumbers, yearSeason } from '../src/yearNumbers.js';
 
 const at = (s) => new Date(s).getTime();
 const NOW = at('2026-12-10T12:00:00');
@@ -86,4 +86,27 @@ test('my year: the persona follows what was done most', () => {
   assert.equal(personaOf({ ...base, marks: { highlights: 80, bookmarks: 10, comments: 5 } }), 'collector');
   assert.equal(personaOf({ ...base, books: { finished: [], started: 9, added: 12 } }), 'explorer');
   assert.equal(personaOf(base), 'beginner');
+});
+
+test('my year: the record day, the weekday, the colours and the word of the year', () => {
+  const y = yearNumbers({
+    year: 2026,
+    // 2026-03-01 is a Sunday, 2026-03-02 a Monday
+    readDays: { '2026-03-01': 90, '2026-03-02': 20, '2026-03-08': 40 },
+    docs: [
+      { id: 'a', title: 'A', format: 'epub', marks: [{ color: 'green', created: at('2026-03-01T10:00') }, { color: 'green', created: at('2026-03-02T10:00') }, { color: 'pink', created: at('2026-03-03T10:00') }] },
+      { id: 'n', title: 'Ticket', format: 'html', opened: at('2026-03-01T10:00'), finished: true },
+      { id: 't', title: 'Notes', format: 'txt', opened: at('2026-03-01T10:00'), progress: 0.5 },
+    ],
+    notes: [{ title: 'Garden', content: 'Пионы, пионы и ещё пионы. Который раз пишу про сад: сад, сад. https://example.com/garden\n```\nconsole.log(garden)\n```', created: at('2026-05-01T10:00'), updated: at('2026-05-01T10:00') }],
+    now: NOW,
+  });
+  assert.deepEqual(y.reading.record, { day: '2026-03-01', minutes: 90 });
+  assert.equal(y.reading.weekday, 6); // Sunday: 90 + 40
+  assert.equal(y.reading.daily['2026-03-02'], 20);
+  assert.deepEqual(y.marks.colors, { green: 2, pink: 1 });
+  assert.deepEqual(y.books.finished, []); // a web page is not a book
+  assert.equal(y.books.started, 0);
+  assert.deepEqual(y.notes.topWords, [{ word: 'пионы', times: 3 }]); // «сад» is too short, links and code are left out
+  assert.deepEqual(wordsOf('Ёжики и ЁЖИКИ, который'), ['ежики', 'ежики']);
 });

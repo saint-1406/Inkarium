@@ -7,6 +7,8 @@
 // finished (or read to 99 %) and was last opened this year; "put aside" is a book opened this year,
 // read past its first pages but not past 90 %, and not opened for a month.
 
+import { STOP_WORDS } from './i18n.js';
+
 const WORD_RE = /[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu;
 const DAY = 24 * 60 * 60 * 1000;
 export const PAUSED_AFTER = 30 * DAY;
@@ -18,6 +20,24 @@ export const yearFor = (now = new Date()) => (now.getMonth() === 0 ? now.getFull
 
 /** When the main page invites to it: December and January. */
 export const yearSeason = (now = new Date()) => now.getMonth() === 11 || now.getMonth() === 0;
+
+// what is not a book for "My year": notes, web pages and pictures put in the library
+const NOT_BOOKS = new Set(['md', 'txt', 'html', 'img']);
+
+// words too common to be anyone's word of the year (i18n.js; shorter than five letters are skipped anyway)
+const STOP = new Set(STOP_WORDS.split(/\s+/));
+const YO = String.fromCharCode(0x451);
+const YE = String.fromCharCode(0x435);
+
+/** The words a text is made of, lower-cased, five letters or more, without links, code and numbers. */
+export function wordsOf(text) {
+  const clean = String(text ?? '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/[`*_#>\[\]()|~]/g, ' ');
+  // yo and ye are one letter here
+  return (clean.match(/\p{L}{5,}/gu) ?? []).map((w) => w.toLowerCase().replaceAll(YO, YE)).filter((w) => !STOP.has(w));
+}
 
 const live = (list) => (Array.isArray(list) ? list.filter((item) => item && !item.trashed) : []);
 
@@ -64,6 +84,11 @@ export function yearNumbers({ year, notes = [], docs = [], readDays = {}, writeD
   for (const [day, minutes] of read) months[monthOf(day)].read += minutes;
   const readMinutes = Math.round(read.reduce((sum, [, m]) => sum + m, 0));
   const readDaysWith = read.filter(([, m]) => m >= 1).map(([day]) => day);
+  const record = read.reduce((best, [day, m]) => (m > (best?.minutes ?? 0) ? { day, minutes: Math.round(m) } : best), null);
+  // the day of the week read most on: 0 Monday … 6 Sunday
+  const byWeekday = Array(7).fill(0);
+  for (const [day, m] of read) byWeekday[(new Date(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)).getDay() + 6) % 7] += m;
+  const weekday = byWeekday.some((m) => m > 0) ? byWeekday.indexOf(Math.max(...byWeekday)) : null;
 
   // writing
   const written = daysOf(writeDays, year);
@@ -75,11 +100,20 @@ export function yearNumbers({ year, notes = [], docs = [], readDays = {}, writeD
   const created = notes.filter((n) => inYear(n.created));
   const sized = created.map((n) => ({ title: n.title, words: countWords(n.content) }));
   const longest = sized.reduce((best, n) => (n.words > (best?.words ?? 0) ? n : best), null);
+  // the word of the year: the one written most in the notes touched this year
+  const tally = new Map();
+  for (const n of notes) if (inYear(n.updated) || inYear(n.created)) for (const w of wordsOf(n.content)) tally.set(w, (tally.get(w) ?? 0) + 1);
+  const topWords = [...tally]
+    .filter(([, n]) => n >= 3)
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+    .slice(0, 7)
+    .map(([word, times]) => ({ word, times }));
 
   // books
   const brief = (d) => ({ id: d.id, name: d.title || d.name || '', author: d.author || '', cover: d.cover || null, format: d.format || '', progress: d.progress || 0 });
   const shelf = live(docs);
-  const opened = shelf.filter((d) => inYear(d.opened));
+  const books = shelf.filter((d) => !NOT_BOOKS.has(d.format));
+  const opened = books.filter((d) => inYear(d.opened));
   const isRead = (d) => Boolean(d.finished) || (d.progress || 0) >= 0.99;
   const finished = opened.filter(isRead).sort((a, b) => b.opened - a.opened);
   const started = opened.filter((d) => !isRead(d));
@@ -93,9 +127,11 @@ export function yearNumbers({ year, notes = [], docs = [], readDays = {}, writeD
   let bookmarks = 0;
   let topBook = null;
   const quotes = [];
+  const colors = {};
   for (const doc of shelf) {
     const marks = live(doc.marks).filter((m) => inYear(m.created));
     highlights += marks.length;
+    for (const m of marks) if (typeof m.color === 'string') colors[m.color] = (colors[m.color] ?? 0) + 1;
     comments += marks.filter((m) => String(m.note ?? '').trim()).length;
     bookmarks += live(doc.bookmarks).filter((b) => inYear(b.created)).length;
     if (marks.length && marks.length > (topBook?.marks ?? 0)) topBook = { ...brief(doc), marks: marks.length };
@@ -121,19 +157,24 @@ export function yearNumbers({ year, notes = [], docs = [], readDays = {}, writeD
       streak: longestRun(readDaysWith),
       bestMonth: best('read'),
       since: since(readDays, year),
+      record,
+      weekday,
+      // minutes of each day of the year, for its calendar
+      daily: Object.fromEntries(read),
     },
     books: {
       finished: finished.map(brief),
       started: started.length,
       paused: paused.map(brief),
-      added: shelf.filter((d) => inYear(d.added)).length,
+      added: books.filter((d) => inYear(d.added)).length,
     },
-    marks: { highlights, comments, bookmarks, topBook, quote },
+    marks: { highlights, comments, bookmarks, topBook, quote, colors },
     notes: {
       created: created.length,
       words: sized.reduce((sum, n) => sum + n.words, 0),
       edited: notes.filter((n) => inYear(n.updated)).length,
       longest,
+      topWords,
     },
     writing: {
       chars: writtenChars,
