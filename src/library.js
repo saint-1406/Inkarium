@@ -3129,6 +3129,11 @@ export function createLibrary({ api, phone = false, getReading, onReading, onCus
         recent: [...docs].sort((a, b) => (b.added || 0) - (a.added || 0)).slice(0, 12).map(brief),
       };
     },
+    /** "My year" (yearNumbers.js): every card on the shelf, with the name it shows. */
+    async yearDocs() {
+      await refresh();
+      return docs.map((d) => ({ ...d, title: nameOf(d) }));
+    },
     async readDoc(id) {
       await open();
       await read(id);

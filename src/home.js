@@ -53,6 +53,21 @@ export function addReading(days, minutes, date = new Date(), keep = 45) {
   return out;
 }
 
+/** Two logs of minutes per day as one, the larger of the two on a day both have; the last `keep` days. */
+export function mergeDayLogs(a, b, keep = 400) {
+  const out = {};
+  for (const log of [a, b]) {
+    if (!log || typeof log !== 'object') continue;
+    for (const [day, m] of Object.entries(log)) if (/^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(m) && m >= 0) out[day] = Math.max(out[day] ?? 0, m);
+  }
+  return Object.fromEntries(
+    Object.keys(out)
+      .sort()
+      .slice(-keep)
+      .map((day) => [day, out[day]]),
+  );
+}
+
 /** Days in a row with some reading, up to today (or yesterday, while today has none yet). */
 export function streakOf(days, date = new Date()) {
   const has = (d) => (days?.[dayKey(d)] ?? 0) >= 1;
@@ -79,8 +94,8 @@ const pct = (v) => `${Math.round(Math.min(1, Math.max(0, v || 0)) * 100)}%`;
 /**
  * ctx: { profile: { avatar, name }, notes: [{ id, title, updated }] newest first,
  * shelf: { count, last, shelves: [{ name, count }], recent: [book] } | null,
- * reading: { today (minutes), goal (minutes), streak (days) },
- * onMenu(), onNote(id), onNewNote(), onLibrary(), onBook(id), onAddBook(), onShelf(name), onGoal(anchor) }
+ * reading: { today (minutes), goal (minutes), streak (days) }, year: the year to sum up, or null,
+ * onYear(), onMenu(), onNote(id), onNewNote(), onLibrary(), onBook(id), onAddBook(), onShelf(name), onGoal(anchor) }
  */
 export function drawHome(root, ctx) {
   const { profile, notes, shelf, reading } = ctx;
@@ -131,6 +146,17 @@ export function drawHome(root, ctx) {
       ),
     ),
   );
+
+  // December and January: the year in books and notes (year.js)
+  const year = ctx.year
+    ? h(
+        'button',
+        { type: 'button', class: 'home-card home-year', onclick: () => ctx.onYear() },
+        h('span', { class: 'home-year-mark', 'aria-hidden': 'true' }, String(ctx.year)),
+        h('span', { class: 'home-year-text' }, h('span', { class: 'home-kicker' }, t('year.homeKicker', ctx.year)), h('span', { class: 'home-card-title' }, t('year.homeTitle')), h('span', { class: 'home-card-sub' }, t('year.homeSub'))),
+        h('span', { class: 'home-year-go', 'aria-hidden': 'true' }, '›'),
+      )
+    : null;
 
   const recentBooks = (shelf?.recent ?? []).slice(0, 10);
   const books = recentBooks.length
@@ -197,7 +223,7 @@ export function drawHome(root, ctx) {
       h('h1', { class: 'home-brand' }, logoMark('home-logo'), h('span', {}, 'Inkarium'), h('small', { class: 'home-by' }, 'by OCTO')),
       h('p', { class: 'home-tagline' }, t('home.tagline')),
     ),
-    h('div', { class: 'home-body' }, book, goal, books, sections, notesBlock),
+    h('div', { class: 'home-body' }, book, year, goal, books, sections, notesBlock),
   );
 }
 

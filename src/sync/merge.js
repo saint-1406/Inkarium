@@ -122,6 +122,8 @@ export const SETTING_KEYS = [
   'shelves',
   'readDays',
   'readGoal',
+  // the minutes read per day over 400 days, for "My year" (0.21)
+  'readYear',
   // writing (0.17): the statistics strip, the formatting bar and its tools, what focus dims, and the
   // writing logs (written per day and the text's growth per day, src/writing.js). The PIN is not here:
   // it locks one device.
@@ -202,7 +204,7 @@ export function mergeSettings(local, remote) {
       value = mergeDays(local.values[key], remote.values[key]);
       when = Math.max(la, ra, 1);
     }
-    if ((key === 'writeDays' || key === 'growDays') && hasL && hasR) {
+    if ((key === 'writeDays' || key === 'growDays' || key === 'readYear') && hasL && hasR) {
       value = mergeWriting(local.values[key], remote.values[key]);
       when = Math.max(la, ra, 1);
     }

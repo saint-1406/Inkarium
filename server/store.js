@@ -49,6 +49,8 @@ const STATE_RULES = {
   // minutes read per day, for the main page's goal: { 'YYYY-MM-DD': minutes }, a few weeks kept
   readDays: (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length <= 60 && Object.values(v).every((m) => Number.isFinite(m) && m >= 0 && m < 1440),
   readGoal: (v) => Number.isInteger(v) && v >= 5 && v <= 600,
+  // the same minutes, kept 400 days, for "My year" (src/year.js)
+  readYear: (v) => dayLog(v, 0) && Object.values(v).every((m) => m < 1440),
   // writing (0.17): the statistics strip over a note, the formatting bar and its tools (src/formatBar.js),
   // what focus mode dims (src/focusDim.js)
   statsBar: (v) => typeof v === 'boolean',

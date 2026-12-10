@@ -50,7 +50,7 @@ import welcomeBrowserTextEn from './welcome-browser-en.md';
 import welcomeAndroidTextEn from './welcome-android-en.md';
 import welcomeIphoneText from './welcome-iphone.md';
 import welcomeIphoneTextEn from './welcome-iphone-en.md';
-import { addReading, avatarNode, createTabBar, dayKey, drawHome, GOALS, shrinkPicture, streakOf, TABS } from './home.js';
+import { addReading, avatarNode, createTabBar, dayKey, drawHome, GOALS, mergeDayLogs, shrinkPicture, streakOf, TABS } from './home.js';
 import { createNotesScreen } from './notesScreen.js';
 import { createScanner } from './scanner/scanner.js';
 import { scanNote } from './scanner/note.js';
@@ -64,7 +64,9 @@ import { createStatsStrip, openWritingStats } from './writingStats.js';
 import { createFormatBar, normalizeTools, openToolsDialog } from './formatBar.js';
 import { openVersions } from './versions.js';
 import { textStats } from './stats.js';
-import { noteWriting } from './writing.js';
+import { KEEP_DAYS, noteWriting } from './writing.js';
+import { openYear } from './year.js';
+import { yearFor, yearNumbers, yearSeason } from './yearNumbers.js';
 import { VERSION_EVERY } from './versionRules.js';
 import { htmlPage, toHtml, toText } from './exporters.js';
 import { insertAccordionBlock } from './accordionView.js';
@@ -154,7 +156,9 @@ let lastStats = null; // the open note's textStats(), for the strip's pace updat
 let trashView = null; // the trash: deleted notes, documents and marks, until restored or deleted for good (trash.js)
 const profile = { avatar: null, name: '' }; // the picture and the name the person gave (Account)
 const homeEl = h('section', { class: 'home', hidden: true }); // the main page (home.js)
-const readingLog = { days: {}, goal: 20 }; // minutes read per day, and the day's goal (home.js)
+// minutes read per day and the day's goal (home.js): `days` the last weeks for the goal, `year` the last
+// 400 days for "My year" (year.js), begun from `days` where it has less
+const readingLog = { days: {}, year: {}, goal: 20 };
 let readingClock = 0;
 // the tabs at the foot of the main page and the library; Apocrypha needs Google (Windows and Android apps)
 const tabBar = createTabBar((tab) => pickTab(tab));
@@ -259,6 +263,7 @@ async function boot() {
   if (typeof saved.avatar === 'string') profile.avatar = saved.avatar;
   if (typeof saved.profileName === 'string') profile.name = saved.profileName;
   if (saved.readDays && typeof saved.readDays === 'object') readingLog.days = saved.readDays;
+  readingLog.year = mergeDayLogs(saved.readYear, readingLog.days);
   if (Number.isInteger(saved.readGoal)) readingLog.goal = saved.readGoal;
   if (Array.isArray(saved.noteFolders)) noteFolders = saved.noteFolders;
   // 0.13 brought the cosy look: every install is moved to it once (the theme can be changed back in Settings)
@@ -501,6 +506,7 @@ async function applySyncedSettings() {
   if (typeof saved.avatar === 'string' || saved.avatar === null) profile.avatar = saved.avatar;
   if (typeof saved.profileName === 'string') profile.name = saved.profileName;
   if (saved.readDays && typeof saved.readDays === 'object') readingLog.days = saved.readDays;
+  readingLog.year = mergeDayLogs(saved.readYear, readingLog.days);
   if (Number.isInteger(saved.readGoal)) readingLog.goal = saved.readGoal;
   if (Array.isArray(saved.noteFolders)) noteFolders = saved.noteFolders;
   if ((saved.lang === 'ru' || saved.lang === 'en') && saved.lang !== prefs.lang) {
@@ -2521,6 +2527,7 @@ function menuSections() {
         sideItem({ icon: '🌐', text: t('side.translate'), kbd: 'Ctrl+Shift+X', run: () => close(() => translateSelection()) }),
         sideItem({ icon: '◴', text: t('versions.title'), chevron: true, run: () => close(showVersions) }),
         sideItem({ icon: '∑', text: t('stats.title'), chevron: true, run: () => close(showWritingStats) }),
+        sideItem({ icon: '✦', text: t('year.title'), chevron: true, run: () => close(() => showYear()) }),
       ),
       sideGroup(
         t('side.files'),
@@ -2618,6 +2625,8 @@ function menuSections() {
     ],
     account: (close) => [
       profileSection(),
+      // "My year": the year in books and notes, as slides (year.js)
+      sideGroup(null, sideItem({ icon: '✦', text: t('year.title'), hint: t('year.menuHint', yearFor()), chevron: true, run: () => close(() => showYear()) })),
       // the whole trash (notes, books and marks), opened on whichever part has something in it
       sideGroup(null, sideItem({ icon: '🗑', text: t('trash.title'), chevron: true, run: () => close(() => trashView?.open()) })),
       // Apocrypha, the shared library: books in the public domain, and what readers share
@@ -2648,6 +2657,9 @@ async function showHome() {
     notes: list,
     shelf,
     reading: { today: readingLog.days[dayKey()] ?? 0, goal: readingLog.goal, streak: streakOf(readingLog.days) },
+    // December and January: the year's summary has its card
+    year: yearSeason() ? yearFor() : null,
+    onYear: () => showYear(),
     onGoal: (anchor) => {
       const r = anchor.getBoundingClientRect();
       showMenu(r.left + 12, r.bottom - 8, [
@@ -2682,6 +2694,20 @@ async function showHome() {
   stagger(homeEl.querySelector('.home-body'), 'home', { step: 60, max: 6 });
   updateTabs();
   homeEl.querySelector('.home-book, .home-tile')?.focus({ preventScroll: true });
+}
+
+/** "My year" (year.js): the year in books and notes, over everything. */
+async function showYear() {
+  sideMenu?.close?.();
+  flushSave();
+  const docs = library ? await library.yearDocs().catch(() => []) : [];
+  const list = [...notes.values()].map((n) => ({ title: titleOf(n), content: n.content, created: n.created, updated: n.updated }));
+  const numbers = yearNumbers({ year: yearFor(), notes: list, docs, readDays: readingLog.year, writeDays: writeLog.writeDays });
+  openYear(numbers, {
+    name: profile.name,
+    onBook: (id) => library?.readDoc(id),
+    download: (name, bytes, type) => api.download(name, bytes, type),
+  });
 }
 
 /** The notes screen (notesScreen.js): folders and the notes in them, over the editor. */
@@ -2798,7 +2824,8 @@ function pickTab(tab) {
 function countReading() {
   if (!library?.openDocId() || document.visibilityState !== 'visible') return;
   readingLog.days = addReading(readingLog.days, 0.5);
-  api.setState({ readDays: readingLog.days }).catch(() => {});
+  readingLog.year = addReading(readingLog.year, 0.5, new Date(), KEEP_DAYS);
+  api.setState({ readDays: readingLog.days, readYear: readingLog.year }).catch(() => {});
 }
 
 function setGoal(minutes) {
@@ -2891,6 +2918,7 @@ function commandList() {
       run: () => setLook({ skin: isAtlas() ? 'minimal' : 'atlas' }),
     },
     { icon: '⚙', title: t('commands.settings'), kbd: 'Ctrl+,', keywords: 'settings настройки accent акцент цвет font шрифт size размер', run: showSettings },
+    { icon: '✦', title: t('year.title'), keywords: 'my year мой год итоги year review recap статистика stats', run: () => showYear() },
     {
       icon: '⇄',
       title: t('commands.otherLang'),
