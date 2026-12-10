@@ -187,6 +187,8 @@ jobs:
   # The iPhone app: the same page in a WKWebView (ios/), built unsigned — an Apple ID signs it when it is
   # installed (Sideloadly, AltStore, SideStore). A release goes out without it if it does not build.
   ios:
+    # Off for now: the iPhone gets Inkarium from the website (the pages job). Remove this line to build it again.
+    if: false
     # macOS 26 with Xcode 26: the iOS 26 SDK, which Apple asks every app to be built with since April 2026.
     # (Intel, macos-15-intel, was used while the ARM runners were too busy; it only had Xcode 16.)
     runs-on: macos-26
