@@ -11988,15 +11988,19 @@ input.vocab-field {
   }
 }
 
-/* a wide screen: a somewhat wider line of text (42rem up to 56rem) */
-:root:not([data-skin="atlas"]) #editor {
-  --measure: clamp(42rem, 50vw, 56rem);
+/* on a computer the text runs the whole width of the sheet, with a margin at each side (wide enough
+   on the right to clear the microphone) */
+@media (min-width: 821px) {
+  :root:not([data-skin="atlas"]) #editor {
+    --measure: none;
+    --content-pad: 72px 72px 42vh;
+  }
 }
 
-/* a low window on a computer: less air above the first line */
+/* a low window: less air above the first line */
 @media (min-width: 821px) and (max-height: 860px) {
   :root:not([data-skin="atlas"]) #editor {
-    --content-pad: 28px 48px 42vh;
+    --content-pad: 28px 72px 42vh;
   }
 }
 

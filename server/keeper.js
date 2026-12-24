@@ -227,7 +227,7 @@ function defaultBrowser(url, profile) {
     spawn('cmd.exe', ['/c', 'start', '""', url], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
     return null;
   }
-  return spawn(file, [`--app=${url}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--window-size=1400,900'], {
+  return spawn(file, [`--app=${url}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--window-size=1400,900', '--start-maximized'], {
     detached: true,
     stdio: 'ignore',
   });

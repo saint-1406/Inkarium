@@ -42,7 +42,7 @@ function openWindow(url, dataDir) {
   // under the keeper the window has the app's own profile, as the keeper opens it (keeper.js)
   const profile = KEEPER ? [`--user-data-dir=${path.join(dataDir, 'window')}`, '--no-first-run', '--no-default-browser-check'] : [];
   const child = browser
-    ? spawn(browser, [`--app=${url}`, ...profile, '--window-size=1400,900'], { detached: true, stdio: 'ignore' })
+    ? spawn(browser, [`--app=${url}`, ...profile, '--window-size=1400,900', '--start-maximized'], { detached: true, stdio: 'ignore' })
     : spawn('cmd.exe', ['/c', 'start', '""', url], { detached: true, stdio: 'ignore', windowsHide: true });
   child.on('error', (err) => console.error('ATLAS: не удалось открыть окно:', err.message));
   child.unref();
