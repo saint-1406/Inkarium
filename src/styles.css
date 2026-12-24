@@ -11956,3 +11956,52 @@ input.vocab-field {
   color: var(--ink-dim);
   font-size: 14px;
 }
+
+/* ---------- a wide window: the text gets the height and more of the width ----------
+   Only the "minimal" look has a third column for the contents. In the other looks the contents used to
+   wrap to a row of its own and take that height from the text across the whole window: it now stands
+   under the list of notes, in the list's column, and only when the note has headings. */
+@media (min-width: 1241px) {
+  :root:not([data-skin="minimal"]):not([data-skin="atlas"]) .app:not(.focus):not(.no-index) .body {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  :root:not([data-skin="minimal"]):not([data-skin="atlas"]) .app:not(.focus):not(.no-index) .index {
+    grid-area: 1 / 1;
+  }
+
+  :root:not([data-skin="minimal"]):not([data-skin="atlas"]) .app:not(.focus):not(.no-index) .stage {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  :root:not([data-skin="minimal"]):not([data-skin="atlas"]) .app:not(.focus):not(.no-index) .outline {
+    grid-area: 2 / 1;
+    max-height: 34vh;
+    padding: 12px 16px 14px 8px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  /* the list put away takes its contents with it; a note without headings has none to show */
+  :root:not([data-skin="minimal"]):not([data-skin="atlas"]) .app.no-index .outline,
+  :root:not([data-skin="minimal"]):not([data-skin="atlas"]) .outline:has(.outline-empty) {
+    display: none;
+  }
+}
+
+/* a wide screen: a somewhat wider line of text (42rem up to 56rem) */
+:root:not([data-skin="atlas"]) #editor {
+  --measure: clamp(42rem, 50vw, 56rem);
+}
+
+/* a low window on a computer: less air above the first line */
+@media (min-width: 821px) and (max-height: 860px) {
+  :root:not([data-skin="atlas"]) #editor {
+    --content-pad: 28px 48px 42vh;
+  }
+}
+
+/* the margins beside the sheet are for the atlas look, whose map shows there; elsewhere the sheet takes
+   the whole stage and the line of text alone is limited (--measure), with the scrollbar at the edge */
+:root:not([data-skin="atlas"]) .sheet {
+  width: 100%;
+}
