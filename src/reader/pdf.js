@@ -3,7 +3,7 @@
 // give their canvases back, so a 500-page book fits in a phone's memory. A transparent text layer
 // over each page makes the words selectable, for quotes.
 
-import { AnnotationMode, getDocument, PDFWorker, TextLayer } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { AnnotationMode, getDocument, OPS, PDFWorker, TextLayer } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerSource from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs';
 import { createPager } from './pager.js';
 import { mergeRects, pickLine } from '../marks.js';
@@ -29,6 +29,7 @@ export function loadPdf(bytes) {
 }
 
 export const closeDoc = (doc) => doc.loadingTask.destroy().catch(() => {});
+export { OPS };
 
 // "Microsoft Word - report.docx", "untitled" and the like are not titles
 const NOT_A_TITLE = /^(microsoft (word|powerpoint|excel) - |untitled|document\d*$|slide \d+$)|\.(docx?|pptx?|xlsx?|pdf|tex|indd)$/i;

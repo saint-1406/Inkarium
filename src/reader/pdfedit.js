@@ -3,8 +3,9 @@
 // PDF programs show them too. pdf-lib writes; pdf.js (already here for reading) measures pages.
 
 import { PDFDocument, PDFHexString, PDFName, PDFNumber, PDFString, degrees, rgb } from 'pdf-lib';
-import { closeDoc, loadPdf } from './pdf.js';
+import { closeDoc, loadPdf, OPS } from './pdf.js';
 import { fontBytes, readerBase } from './pdffonts.js';
+import { removeOldText } from './pdfstrip.js';
 
 /** fontkit, from its own script the first time it is needed (the browser build has it in the page). */
 let fontkitCode = null;
@@ -29,14 +30,22 @@ const rgbOf = (hex) => rgb(...hex.match(/\w\w/g).map((h) => parseInt(h, 16) / 25
 /**
  * The document with rewritten lines written into its pages: each old line covered with the page's
  * colour, the new words drawn over it as real text (in Noto, only the letters used), so they can be
- * selected and found. The old words stay under the cover: this is not for hiding secrets.
+ * selected and found. Where it can be done safely the old words are also taken out of the page
+ * (pdfstrip.js); elsewhere they stay under the cover: this is still not for hiding secrets.
  */
 export async function applyEdits(bytes, edits) {
   const live = edits.filter((e) => e && Number.isInteger(e.page));
   if (!live.length) return bytes;
   const shown = await loadPdf(bytes);
   try {
-    const pdf = await loadForEdit(bytes);
+    let pdf = await loadForEdit(bytes);
+    try {
+      await removeOldText({ pdf, shown, edits: live, OPS, reopen: loadPdf, close: closeDoc });
+    } catch (err) {
+      // as before: covered, not taken out. A fresh copy, in case the rewrite stopped half way
+      console.warn('the old words stay under the cover', err);
+      pdf = await loadForEdit(bytes);
+    }
     pdf.registerFontkit(await loadFontkit());
     const fonts = new Map();
     const fontFor = async (e) => {
